@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ContactMechanics.ReferenceSolutions package &mdash; ContactMechanics 1.8.3.dev6+g5cc9c4c1 documentation</title>
+  <title>ContactMechanics.ReferenceSolutions package &mdash; ContactMechanics 1.8.3.dev117+geb0196e5 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
@@ -14,7 +14,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=5ad28fa7"></script>
+      <script src="../_static/documentation_options.js?v=caa5cb3c"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
@@ -49,6 +49,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../examples.html">Examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../testing.html">Testing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../testing.html#linter">Linter</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../contributing.html">Contributing to ContactMechanics</a></li>
@@ -80,7 +81,6 @@
 <li class="toctree-l2"><a class="reference internal" href="ContactMechanics.html#module-ContactMechanics.PlasticSystemSpecialisations">ContactMechanics.PlasticSystemSpecialisations module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ContactMechanics.html#module-ContactMechanics.Substrates">ContactMechanics.Substrates module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ContactMechanics.html#module-ContactMechanics.Systems">ContactMechanics.Systems module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ContactMechanics.html#contactmechanics-test-surface-topography-module">ContactMechanics.test_surface_topography module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ContactMechanics.html#module-ContactMechanics">Module contents</a></li>
 </ul>
 </li>
@@ -166,20 +166,32 @@
 </section>
 <section id="module-ContactMechanics.ReferenceSolutions.Cone">
 <span id="contactmechanics-referencesolutions-cone-module"></span><h2>ContactMechanics.ReferenceSolutions.Cone module<a class="headerlink" href="#module-ContactMechanics.ReferenceSolutions.Cone" title="Link to this heading"></a></h2>
+<p>Indentation of an elastic half-space by a rigid cone.</p>
+<p>Reference:
+K.L. Johnson, Contact Mechanics, Cambridge University Press (1985),
+Chapter 5, p. 112.</p>
+<p>Nomenclature:
+- alpha: semi-angle of the cone
+- beta = pi / 2 - alpha: angle between the surface of the cone and the</p>
+<blockquote>
+<div><p>undeformed surface of the half-space</p>
+</div></blockquote>
+<ul class="simple">
+<li><p>D: rigid body penetration</p></li>
+<li><p>a: contact radius</p></li>
+<li><p>E*: contact modulus</p></li>
+</ul>
 <dl class="py function">
 <dt class="sig sig-object py" id="ContactMechanics.ReferenceSolutions.Cone.contact_radius_and_area">
 <span class="sig-prename descclassname"><span class="pre">ContactMechanics.ReferenceSolutions.Cone.</span></span><span class="sig-name descname"><span class="pre">contact_radius_and_area</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ContactMechanics.ReferenceSolutions.Cone.contact_radius_and_area" title="Link to this definition"></a></dt>
-<dd><p>Reference:
-K.L. Johnson, Contact Mechanics, Cambridge University Press.
-Chapter 5, page 112, fig(a)”</p>
-<dl class="field-list simple">
+<dd><dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>alpha</strong> (<em>float</em>) – half of Cone angle</p>
+<dd class="field-odd"><p><strong>alpha</strong> (<em>float</em>) – Semi-angle of the cone</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><ul class="simple">
-<li><p><strong>Ratio_contact_radius</strong> (<em>float</em>) – Contact Radius / penetration  –&gt;  R/D</p></li>
-<li><p><strong>Ratio_Area</strong> (<em>float</em>) – Contact Area / Penetration**2  –&gt;  A/D**2</p></li>
+<li><p><strong>contact_radius</strong> (<em>float</em>) – Contact radius / penetration, a / D</p></li>
+<li><p><strong>contact_area</strong> (<em>float</em>) – Contact area / penetration^2, pi a^2 / D^2</p></li>
 </ul>
 </p>
 </dd>
@@ -188,22 +200,21 @@ Chapter 5, page 112, fig(a)”</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="ContactMechanics.ReferenceSolutions.Cone.deformation">
-<span class="sig-prename descclassname"><span class="pre">ContactMechanics.ReferenceSolutions.Cone.</span></span><span class="sig-name descname"><span class="pre">deformation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">penetration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ContactMechanics.ReferenceSolutions.Cone.deformation" title="Link to this definition"></a></dt>
-<dd><p>Reference:
-K.L. Johnson, Contact Mechanics, Cambridge University Press.
-Chapter 5, page 112, fig(a)”</p>
+<span class="sig-prename descclassname"><span class="pre">ContactMechanics.ReferenceSolutions.Cone.</span></span><span class="sig-name descname"><span class="pre">deformation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">r</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ContactMechanics.ReferenceSolutions.Cone.deformation" title="Link to this definition"></a></dt>
+<dd><p>Normal displacement of the surface of the half-space.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>penetration</strong> (<em>float</em>) – Radius / Penetration –&gt; R / P</p></li>
-<li><p><strong>alpha</strong> (<em>float</em>) – half of Cone angle</p></li>
+<li><p><strong>r</strong> (<em>array_like</em>) – Radial distance from the tip of the cone / penetration, r / D</p></li>
+<li><p><strong>alpha</strong> (<em>float</em>) – Semi-angle of the cone</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>Ratio_Deformation</strong> – Ratio Deformation –&gt; Deformation / Penetration</p>
+<dd class="field-even"><p><strong>deformation</strong> – Normal displacement / penetration, u / D. Inside the contact, the
+surface follows the cone, u = D - r tan(beta).</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>float</p>
+<dd class="field-odd"><p>np.ndarray</p>
 </dd>
 </dl>
 </dd></dl>
@@ -211,17 +222,14 @@ Chapter 5, page 112, fig(a)”</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="ContactMechanics.ReferenceSolutions.Cone.load_and_mean_pressure">
 <span class="sig-prename descclassname"><span class="pre">ContactMechanics.ReferenceSolutions.Cone.</span></span><span class="sig-name descname"><span class="pre">load_and_mean_pressure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ContactMechanics.ReferenceSolutions.Cone.load_and_mean_pressure" title="Link to this definition"></a></dt>
-<dd><p>Reference:
-K.L. Johnson, Contact Mechanics, Cambridge University Press.
-Chapter 5, page 112, fig(a)”</p>
-<dl class="field-list simple">
+<dd><dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>alpha</strong> (<em>float</em>) – half of Cone angle</p>
+<dd class="field-odd"><p><strong>alpha</strong> (<em>float</em>) – Semi-angle of the cone</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p><ul class="simple">
-<li><p><strong>Ratio_ExternalForece</strong> (<em>float</em>) – External Force / (Young’s module * contact area) –&gt; F/(E*A)</p></li>
-<li><p><strong>Ratio_Mean_Pressure</strong> (<em>float</em>) – Mean Pressure / Young’s module –&gt; P/E</p></li>
+<li><p><strong>load</strong> (<em>float</em>) – External force / (contact modulus * contact area), F / (E* pi a^2)</p></li>
+<li><p><strong>mean_pressure</strong> (<em>float</em>) – Mean pressure / contact modulus, p_m / E*</p></li>
 </ul>
 </p>
 </dd>
@@ -230,22 +238,21 @@ Chapter 5, page 112, fig(a)”</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="ContactMechanics.ReferenceSolutions.Cone.pressure">
-<span class="sig-prename descclassname"><span class="pre">ContactMechanics.ReferenceSolutions.Cone.</span></span><span class="sig-name descname"><span class="pre">pressure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mean_pressure</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ContactMechanics.ReferenceSolutions.Cone.pressure" title="Link to this definition"></a></dt>
-<dd><p>Reference:
-K.L. Johnson, Contact Mechanics, Cambridge University Press.
-Chapter 5, page 112, fig(a)”</p>
+<span class="sig-prename descclassname"><span class="pre">ContactMechanics.ReferenceSolutions.Cone.</span></span><span class="sig-name descname"><span class="pre">pressure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">r</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alpha</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ContactMechanics.ReferenceSolutions.Cone.pressure" title="Link to this definition"></a></dt>
+<dd><p>Contact pressure. The pressure diverges logarithmically at the tip of the
+cone.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>mean_pressure</strong> (<em>float</em>) – Ratio of Pressure and Mean Pressure –&gt; Pressure / Mean Pressure</p></li>
-<li><p><strong>alpha</strong> (<em>float</em>) – half of cone angle</p></li>
+<li><p><strong>r</strong> (<em>array_like</em>) – Radial distance from the tip of the cone / penetration, r / D</p></li>
+<li><p><strong>alpha</strong> (<em>float</em>) – Semi-angle of the cone</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>Ratio_Pressure</strong> – Ratio Pressure / Mean Pressure</p>
+<dd class="field-even"><p><strong>pressure</strong> – Pressure / mean pressure, p / p_m</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>float</p>
+<dd class="field-odd"><p>np.ndarray</p>
 </dd>
 </dl>
 </dd></dl>
@@ -265,6 +272,8 @@ Chapter 5, page 112, fig(a)”</p>
 <dd><p>Greenwood-Tripp solution for the contact of rough spheres.
 See: Greenwood, Tripp, J. Appl. Mech. 34, 153 (1967)
 Symbols correspond to notation in this paper.</p>
+<p>The pressure is computed self-consistently by a damped fixed-point
+iteration: p = μ F_{3/2}(d + ρ² + w(p) - w(p, 0)).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -272,12 +281,15 @@ Symbols correspond to notation in this paper.</p>
 standard deviation of the height distribution (i.e. the rms height).</p></li>
 <li><p><strong>μ</strong> (<em>float</em>) – Material parameter, μ=8/3 η σ sqrt(2 B β) where η is the density of
 asperities, B is the sphere radius and β the asperity radius.</p></li>
-<li><p><strong>rhomax</strong> (<em>float</em>) – Radius cutoff (in units of σ). Pressure is assumed to be zero beyond
-this radius.</p></li>
+<li><p><strong>rhomax</strong> (<em>float</em>) – Radius cutoff (in units of sqrt(2 B σ), like the radial coordinate).
+Pressure is assumed to be zero beyond this radius.</p></li>
 <li><p><strong>n</strong> (<em>int</em>) – Number of grid points.</p></li>
 <li><p><strong>eps</strong> (<em>float</em>) – Small number for numerical regularization.</p></li>
-<li><p><strong>tol</strong> (<em>float</em>) – Max difference between displacements in consecutive solutions.</p></li>
+<li><p><strong>tol</strong> (<em>float</em>) – Convergence tolerance: maximum change of the pressure (in units of
+E* sqrt(σ / 8B)) under one undamped fixed-point update.</p></li>
 <li><p><strong>mix</strong> (<em>float</em>) – Mixing of solution between consecutive steps.</p></li>
+<li><p><strong>maxiter</strong> (<em>int</em>) – Maximum number of iterations. A RuntimeError is raised if the
+iteration does not converge.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -300,7 +312,9 @@ the contact modulus.</p></li>
 <dl class="py function">
 <dt class="sig sig-object py" id="ContactMechanics.ReferenceSolutions.GreenwoodTripp.">
 <span class="sig-prename descclassname"><span class="pre">ContactMechanics.ReferenceSolutions.GreenwoodTripp.</span></span><span class="sig-name descname"><span class="pre">ξ</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">s</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">s1</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">s2</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">100000.0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ContactMechanics.ReferenceSolutions.GreenwoodTripp." title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Inverse of <cite>s</cite>. Asymptotic cases are approximated by the asymptotic
+expressions.</p>
+</dd></dl>
 
 </section>
 <section id="module-ContactMechanics.ReferenceSolutions.Hertz">

@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Contributing to ContactMechanics &mdash; ContactMechanics 1.8.3.dev6+g5cc9c4c1 documentation</title>
+  <title>Contributing to ContactMechanics &mdash; ContactMechanics 1.8.3.dev117+geb0196e5 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=5ad28fa7"></script>
+      <script src="_static/documentation_options.js?v=caa5cb3c"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/js/theme.js"></script>
@@ -47,6 +47,7 @@
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="examples.html">Examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="testing.html">Testing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="testing.html#linter">Linter</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Contributing to ContactMechanics</a><ul>
@@ -54,6 +55,7 @@
 <li class="toctree-l2"><a class="reference internal" href="#code-style">Code style</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#development-branches">Development branches</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#commits">Commits</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#changelog">Changelog</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#authors">Authors</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#writing-tests">Writing tests</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#mpi-tests">MPI Tests</a></li>
@@ -139,7 +141,6 @@ work in 2018, the branch could be called “18_line_scans”.</p>
 <li><p>TST: Changes to the unit test environment</p></li>
 <li><p>CI: Changes to the CI configuration</p></li>
 </ul>
-<p>The changelog will be based on the content of the commits with tag BUG, API and ENH.</p>
 <p>Examples:</p>
 <ul class="simple">
 <li><p>If your are working on a new feature, use ENH on the commit making the feature ready. Before use the WIP tag.</p></li>
@@ -147,6 +148,13 @@ work in 2018, the branch could be called “18_line_scans”.</p>
 <li><p>minor changes that doesn’t change the codes behaviour (for example rewrite file in a cleaner or slightly efficienter way) belong to the tag MAINT</p></li>
 <li><p>if you change documentation files without changing the code, use DOC; if you also change code in the same commit, use another shortcut</p></li>
 </ul>
+</section>
+<section id="changelog">
+<h2>Changelog<a class="headerlink" href="#changelog" title="Link to this heading"></a></h2>
+<p>Every pull request adds its changelog entry as a file of its own in the folder <cite>changelog.d</cite>, named <cite>&lt;name&gt;.&lt;type&gt;.md</cite>
+where the type is the shortcut in lowercase, e.g. <cite>my-branch.bug.md</cite>. Do not edit <cite>ContactMechanics/ChangeLog.md</cite>;
+towncrier builds it from these files at the next release. <cite>changelog.d/README.md</cite> describes the style and the release
+steps. Pull requests without user-visible changes take the <cite>no-changelog</cite> label.</p>
 </section>
 <section id="authors">
 <h2>Authors<a class="headerlink" href="#authors" title="Link to this heading"></a></h2>

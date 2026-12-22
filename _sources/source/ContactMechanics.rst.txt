@@ -65,14 +65,6 @@ ContactMechanics.Systems module
    :show-inheritance:
    :undoc-members:
 
-ContactMechanics.test\_surface\_topography module
--------------------------------------------------
-
-.. automodule:: ContactMechanics.test_surface_topography
-   :members:
-   :show-inheritance:
-   :undoc-members:
-
 Module contents
 ---------------
 

@@ -1,0 +1,285 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Do contact calculations as easily as on contact.engineering in your jupyter notebook &mdash; ContactMechanics 1.8.3.dev117+geb0196e5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=caa5cb3c"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Resolution" href="finite_thickness.html" />
+    <link rel="prev" title="Dual conjugate-gradient solver for a line scan" href="dual_conjugate_gradient_1d.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            ContactMechanics
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Notes</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage.html">Usage</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../examples.html">Examples</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="Hardwall_Simulation.html">Simulation of Hard-wall contacts with constrained conjugate gradient</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Hardwall_Simulation.html#nonperiodic-contact-hertzian-contact">Nonperiodic Contact: Hertzian contact</a></li>
+<li class="toctree-l2"><a class="reference internal" href="Hardwall_Simulation.html#todo">TODO:</a></li>
+<li class="toctree-l2"><a class="reference internal" href="constrained_conjugate_gradients.html">Constrained conjugate-gradient solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dual_conjugate_gradient_1d.html">Dual conjugate-gradient solver for a line scan</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Do contact calculations as easily as on contact.engineering in your jupyter notebook</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#read-a-published-topography-contact-mechanics-challenge">Read a published topography (Contact Mechanics challenge)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#automatic-contact-calculations-like-on-contact-engineering">Automatic contact calculations like on contact.engineering</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="finite_thickness.html">Resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="finite_thickness.html#substrate-with-finite-thickness">Substrate with finite thickness</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plastic_simulation_cone.html">Plastic Simulation</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../testing.html">Testing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testing.html#linter">Linter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributing.html">Contributing to ContactMechanics</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Package Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../source/ContactMechanics.html">ContactMechanics package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../source/ContactMechanics.GreensFunctions.html">ContactMechanics.GreensFunctions package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../source/ContactMechanics.IO.html">ContactMechanics.IO package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../source/ContactMechanics.Optimization.html">ContactMechanics.Optimization package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../source/ContactMechanics.ReferenceSolutions.html">ContactMechanics.ReferenceSolutions package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../source/ContactMechanics.Tools.html">ContactMechanics.Tools package</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">ContactMechanics</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../examples.html">Examples</a></li>
+      <li class="breadcrumb-item active">Do contact calculations as easily as on contact.engineering in your jupyter notebook</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/examples/easy_hardwall_simulation.ipynb.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section class="tex2jax_ignore mathjax_ignore" id="do-contact-calculations-as-easily-as-on-contact-engineering-in-your-jupyter-notebook">
+<h1>Do contact calculations as easily as on contact.engineering in your jupyter notebook<a class="headerlink" href="#do-contact-calculations-as-easily-as-on-contact-engineering-in-your-jupyter-notebook" title="Link to this heading"></a></h1>
+<p>For more details on the simulations and more detailed use of the ContactMechanics Library, see notebooks</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="Hardwall_Simulation.html"><span class="std std-doc">Hardwall_Simulation.ipynb</span></a></p></li>
+<li><p><a class="reference internal" href="plastic_simulation_cone.html"><span class="std std-doc">plastic_simulation_cone.ipynb</span></a></p></li>
+<li><p><a class="reference internal" href="constrained_conjugate_gradients.html"><span class="std std-doc">constrained_conjugate_gradients.ipynb</span></a></p></li>
+</ul>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">SurfaceTopography</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_published_container</span>
+</pre></div>
+</div>
+</div>
+</div>
+<section id="read-a-published-topography-contact-mechanics-challenge">
+<h2>Read a published topography (Contact Mechanics challenge)<a class="headerlink" href="#read-a-published-topography-contact-mechanics-challenge" title="Link to this heading"></a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">c</span><span class="p">,</span> <span class="o">=</span> <span class="n">read_published_container</span><span class="p">(</span><span class="s1">'https://contact.engineering/go/867nv'</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="n">t</span><span class="o">.</span><span class="n">info</span><span class="p">[</span><span class="s2">"datafile"</span><span class="p">][</span><span class="s1">'original'</span><span class="p">]</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">c</span> <span class="p">]</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>['0-50000x50000_randomtxt.txt',
+ '1-5000x5000_randomtxt.txt',
+ '2-500x500_randomtxt.txt']
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">t</span> <span class="o">=</span> <span class="n">c</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>workaround to access the docstring</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">ContactMechanics.PipelineFunction</span><span class="w"> </span><span class="kn">import</span> <span class="n">contact_mechanics</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">contact_mechanics</span><span class="o">.</span><span class="vm">__doc__</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Carry out an automated contact mechanics calculations. The pipeline
+function return thermodynamic data (averages over the contact area,
+e.g. the total force or the total area). Spatially resolved data
+(pressure maps, displacement maps, etc.) are passed to the callback
+function. If this data is reqired, the callback function needs to take
+care of analyzing or storing it.
+
+Parameters
+----------
+self : :obj:`SurfaceTopography.UniformTopographyInterface`
+    Topography on which to carry out the contact calculation.
+substrate : str, optional
+    Specifies whether substrate should be 'periodic' or 'nonperiodic'. If
+    set to None, it will be chosen according to whether the topography is
+    periodic or nonperiodic.
+    (Default: None)
+nsteps : int, optional
+    Number of contact steps, with offsets chosen automatically such that
+    the contact areas are approximately equally spaced on a log scale.
+    Can only be set if `offsets` and `pressures` are set to None.
+    (Default: None)
+offsets : list of floats, optional
+    List with offsets. Can only be set if `nsteps` and `pressures` is
+    set to None. (Default: None)
+pressures : list of floats, optional
+    List with pressures in units of E*. Can only be set if `nsteps` and
+    `offsets` is set to None. (Default: None)
+hardness : float, optional
+    Hardness in units of E*. Calculation is fully elastic if set to None.
+    (Default: None)
+maxiter : int, optional
+    Maximum number of interations. (Default: None, i.e. the default of
+    the Polonsky &amp; Keer solver)
+results_callback : func, optional
+    Callback function receiving displacement, gap, pressure, contacting
+    points, offset, mean pressure and fractional contact area for each
+    step. (Default: None)
+optimizer_kwargs : dict, optional
+    Optional arguments passed on to the optimizer. (Default: None)
+
+Returns
+-------
+mean_pressure : np.ndarray
+    Array with mean pressure for each calculation step.
+fractional_contact_area : np.ndarray
+    Array with fractional contact area (contact area divided by the
+    projected area of the topography) for each calculation step.
+mean_displacement : np.ndarray
+    Array with mean displacement (offset) for each calculation step.
+mean_gap : np.ndarray
+    Array with mean gap for each calculation step.
+converged : np.ndarray
+    Convergence information for each calculation step. Unconverged
+    results are still returned but should be interpreted with care.
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="automatic-contact-calculations-like-on-contact-engineering">
+<h2>Automatic contact calculations like on contact.engineering<a class="headerlink" href="#automatic-contact-calculations-like-on-contact-engineering" title="Link to this heading"></a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">mean_pressure</span><span class="p">,</span> <span class="n">fractional_contact_area</span><span class="p">,</span> <span class="n">mean_displacement</span><span class="p">,</span> <span class="n">mean_gap</span><span class="p">,</span> <span class="n">converged</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">contact_mechanics</span><span class="p">(</span><span class="n">nsteps</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>/home/runner/work/ContactMechanics/venv/lib/python3.14/site-packages/ContactMechanics/FFTElasticHalfSpace.py:1286: UserWarning: The forces are not zero at the boundary of the active domain. This is typically an indication that the contact geometry exceeds the bounds of the domain. Since this is a nonperiodic calculation, you may want to increase the size of your domain. If you are sure that the calculation is correct, set check_boundaries to False.
+  warnings.warn(str(err))
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">loglog</span><span class="p">(</span><span class="n">mean_pressure</span><span class="p">,</span> <span class="n">fractional_contact_area</span><span class="p">,</span> <span class="s2">"+"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"mean pressure ($E^*$)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"relative contact area"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Text(0, 0.5, 'relative contact area')
+</pre></div>
+</div>
+<img alt="../_images/91d1aeba2ddf8c3b6757d858c8a49de3ff6b9538446e3fbb38b8a24799f16b77.png" src="../_images/91d1aeba2ddf8c3b6757d858c8a49de3ff6b9538446e3fbb38b8a24799f16b77.png" />
+</div>
+</div>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="dual_conjugate_gradient_1d.html" class="btn btn-neutral float-left" title="Dual conjugate-gradient solver for a line scan" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="finite_thickness.html" class="btn btn-neutral float-right" title="Resolution" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2015-2020 The Authors.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

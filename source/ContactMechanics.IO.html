@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ContactMechanics.IO package &mdash; ContactMechanics 1.8.3.dev6+g5cc9c4c1 documentation</title>
+  <title>ContactMechanics.IO package &mdash; ContactMechanics 1.8.3.dev117+geb0196e5 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
@@ -14,7 +14,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=5ad28fa7"></script>
+      <script src="../_static/documentation_options.js?v=caa5cb3c"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -47,6 +47,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../examples.html">Examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../testing.html">Testing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../testing.html#linter">Linter</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../contributing.html">Contributing to ContactMechanics</a></li>
@@ -75,7 +76,6 @@
 <li class="toctree-l2"><a class="reference internal" href="ContactMechanics.html#module-ContactMechanics.PlasticSystemSpecialisations">ContactMechanics.PlasticSystemSpecialisations module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ContactMechanics.html#module-ContactMechanics.Substrates">ContactMechanics.Substrates module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ContactMechanics.html#module-ContactMechanics.Systems">ContactMechanics.Systems module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ContactMechanics.html#contactmechanics-test-surface-topography-module">ContactMechanics.test_surface_topography module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ContactMechanics.html#module-ContactMechanics">Module contents</a></li>
 </ul>
 </li>
@@ -160,6 +160,16 @@ database.</p>
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ContactMechanics.IO.NetCDF.</span></span><span class="sig-name descname"><span class="pre">NetCDFContainer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fn</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frame</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">double</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">store_force</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'r'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'NETCDF4'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ContactMechanics.IO.NetCDF.NetCDFContainer" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
 <p class="rubric">Methods</p>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ContactMechanics.IO.NetCDF.NetCDFContainer.set_h" title="ContactMechanics.IO.NetCDF.NetCDFContainer.set_h"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_h</span></code></a>(h[, ndof])</p></td>
+<td><p>Store the rigid surface.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#ContactMechanics.IO.NetCDF.NetCDFContainer.set_rigid_surface" title="ContactMechanics.IO.NetCDF.NetCDFContainer.set_rigid_surface"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_rigid_surface</span></code></a>(h[, ndof])</p></td>
+<td><p>Store the rigid surface.</p></td>
+</tr>
+</tbody>
+</table>
 <table class="docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><strong>close</strong></p></td>
@@ -193,12 +203,6 @@ database.</p>
 <td></td>
 </tr>
 <tr class="row-odd"><td><p><strong>set_elastic_surface</strong></p></td>
-<td></td>
-</tr>
-<tr class="row-even"><td><p><strong>set_h</strong></p></td>
-<td></td>
-</tr>
-<tr class="row-odd"><td><p><strong>set_rigid_surface</strong></p></td>
 <td></td>
 </tr>
 <tr class="row-even"><td><p><strong>set_shape</strong></p></td>
@@ -267,12 +271,18 @@ database.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="ContactMechanics.IO.NetCDF.NetCDFContainer.set_h">
 <span class="sig-name descname"><span class="pre">set_h</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">h</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ndof</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ContactMechanics.IO.NetCDF.NetCDFContainer.set_h" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Store the rigid surface. It can have a different size than the grid
+of the container; if the grid is not yet defined, it is defined by
+the rigid surface.</p>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="ContactMechanics.IO.NetCDF.NetCDFContainer.set_rigid_surface">
 <span class="sig-name descname"><span class="pre">set_rigid_surface</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">h</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ndof</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ContactMechanics.IO.NetCDF.NetCDFContainer.set_rigid_surface" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Store the rigid surface. It can have a different size than the grid
+of the container; if the grid is not yet defined, it is defined by
+the rigid surface.</p>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="ContactMechanics.IO.NetCDF.NetCDFContainer.set_shape">

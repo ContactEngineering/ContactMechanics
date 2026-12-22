@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ContactMechanics &mdash; ContactMechanics 1.8.3.dev6+g5cc9c4c1 documentation</title>
+  <title>ContactMechanics &mdash; ContactMechanics 1.8.3.dev117+geb0196e5 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
@@ -14,7 +14,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=5ad28fa7"></script>
+      <script src="../_static/documentation_options.js?v=caa5cb3c"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -45,6 +45,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../examples.html">Examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../testing.html">Testing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../testing.html#linter">Linter</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../contributing.html">Contributing to ContactMechanics</a></li>
@@ -155,12 +156,11 @@
 <li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.FFTElasticHalfSpace.FreeFFTElasticHalfSpace.nb_domain_grid_pts"><code class="docutils literal notranslate"><span class="pre">FreeFFTElasticHalfSpace.nb_domain_grid_pts</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.FFTElasticHalfSpace.FreeFFTElasticHalfSpace.spawn_child"><code class="docutils literal notranslate"><span class="pre">FreeFFTElasticHalfSpace.spawn_child()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.FFTElasticHalfSpace.FreeFFTElasticHalfSpace.topography_nb_subdomain_grid_pts"><code class="docutils literal notranslate"><span class="pre">FreeFFTElasticHalfSpace.topography_nb_subdomain_grid_pts</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.FFTElasticHalfSpace.FreeFFTElasticHalfSpace.topography_subdomain_locations"><code class="docutils literal notranslate"><span class="pre">FreeFFTElasticHalfSpace.topography_subdomain_locations</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace"><code class="docutils literal notranslate"><span class="pre">PeriodicFFTElasticHalfSpace</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.area_per_pt"><code class="docutils literal notranslate"><span class="pre">PeriodicFFTElasticHalfSpace.area_per_pt</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.communicator"><code class="docutils literal notranslate"><span class="pre">PeriodicFFTElasticHalfSpace.communicator</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.dim"><code class="docutils literal notranslate"><span class="pre">PeriodicFFTElasticHalfSpace.dim</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.evaluate"><code class="docutils literal notranslate"><span class="pre">PeriodicFFTElasticHalfSpace.evaluate()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.evaluate_disp"><code class="docutils literal notranslate"><span class="pre">PeriodicFFTElasticHalfSpace.evaluate_disp()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.evaluate_elastic_energy"><code class="docutils literal notranslate"><span class="pre">PeriodicFFTElasticHalfSpace.evaluate_elastic_energy()</span></code></a></li>
@@ -177,9 +177,7 @@
 <li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.name"><code class="docutils literal notranslate"><span class="pre">PeriodicFFTElasticHalfSpace.name</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.nb_domain_grid_pts"><code class="docutils literal notranslate"><span class="pre">PeriodicFFTElasticHalfSpace.nb_domain_grid_pts</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.nb_fourier_grid_pts"><code class="docutils literal notranslate"><span class="pre">PeriodicFFTElasticHalfSpace.nb_fourier_grid_pts</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.nb_grid_pts"><code class="docutils literal notranslate"><span class="pre">PeriodicFFTElasticHalfSpace.nb_grid_pts</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.nb_subdomain_grid_pts"><code class="docutils literal notranslate"><span class="pre">PeriodicFFTElasticHalfSpace.nb_subdomain_grid_pts</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.physical_sizes"><code class="docutils literal notranslate"><span class="pre">PeriodicFFTElasticHalfSpace.physical_sizes</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.subdomain_locations"><code class="docutils literal notranslate"><span class="pre">PeriodicFFTElasticHalfSpace.subdomain_locations</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.subdomain_slices"><code class="docutils literal notranslate"><span class="pre">PeriodicFFTElasticHalfSpace.subdomain_slices</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.topography_nb_subdomain_grid_pts"><code class="docutils literal notranslate"><span class="pre">PeriodicFFTElasticHalfSpace.topography_nb_subdomain_grid_pts</span></code></a></li>
@@ -217,26 +215,22 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="ContactMechanics.html#module-ContactMechanics.Substrates">ContactMechanics.Substrates module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.ElasticSubstrate"><code class="docutils literal notranslate"><span class="pre">ElasticSubstrate</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.ElasticSubstrate.Error"><code class="docutils literal notranslate"><span class="pre">ElasticSubstrate.Error</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.ElasticSubstrate.area_per_pt"><code class="docutils literal notranslate"><span class="pre">ElasticSubstrate.area_per_pt</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.ElasticSubstrate.check"><code class="docutils literal notranslate"><span class="pre">ElasticSubstrate.check()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.ElasticSubstrate.communicator"><code class="docutils literal notranslate"><span class="pre">ElasticSubstrate.communicator</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.ElasticSubstrate.compute"><code class="docutils literal notranslate"><span class="pre">ElasticSubstrate.compute()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.ElasticSubstrate.compute_k"><code class="docutils literal notranslate"><span class="pre">ElasticSubstrate.compute_k()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.ElasticSubstrate.dim"><code class="docutils literal notranslate"><span class="pre">ElasticSubstrate.dim</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.ElasticSubstrate.evaluate"><code class="docutils literal notranslate"><span class="pre">ElasticSubstrate.evaluate()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.ElasticSubstrate.is_periodic"><code class="docutils literal notranslate"><span class="pre">ElasticSubstrate.is_periodic()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.ElasticSubstrate.name"><code class="docutils literal notranslate"><span class="pre">ElasticSubstrate.name</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.PlasticSubstrate"><code class="docutils literal notranslate"><span class="pre">PlasticSubstrate</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.PlasticSubstrate.name"><code class="docutils literal notranslate"><span class="pre">PlasticSubstrate.name</span></code></a></li>
-</ul>
-</li>
-<li class="toctree-l3"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.Substrate"><code class="docutils literal notranslate"><span class="pre">Substrate</span></code></a><ul>
-<li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.Substrate.Error"><code class="docutils literal notranslate"><span class="pre">Substrate.Error</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.Substrate.check"><code class="docutils literal notranslate"><span class="pre">Substrate.check()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.Substrate.communicator"><code class="docutils literal notranslate"><span class="pre">Substrate.communicator</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.Substrate.is_periodic"><code class="docutils literal notranslate"><span class="pre">Substrate.is_periodic()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.Substrate.name"><code class="docutils literal notranslate"><span class="pre">Substrate.name</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.Substrate.nb_domain_grid_pts"><code class="docutils literal notranslate"><span class="pre">Substrate.nb_domain_grid_pts</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.Substrate.nb_subdomain_grid_pts"><code class="docutils literal notranslate"><span class="pre">Substrate.nb_subdomain_grid_pts</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.Substrate.spawn_child"><code class="docutils literal notranslate"><span class="pre">Substrate.spawn_child()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.Substrate.subdomain_locations"><code class="docutils literal notranslate"><span class="pre">Substrate.subdomain_locations</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.ElasticSubstrate.nb_domain_grid_pts"><code class="docutils literal notranslate"><span class="pre">ElasticSubstrate.nb_domain_grid_pts</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.ElasticSubstrate.nb_grid_pts"><code class="docutils literal notranslate"><span class="pre">ElasticSubstrate.nb_grid_pts</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.ElasticSubstrate.nb_subdomain_grid_pts"><code class="docutils literal notranslate"><span class="pre">ElasticSubstrate.nb_subdomain_grid_pts</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.ElasticSubstrate.physical_sizes"><code class="docutils literal notranslate"><span class="pre">ElasticSubstrate.physical_sizes</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.ElasticSubstrate.spawn_child"><code class="docutils literal notranslate"><span class="pre">ElasticSubstrate.spawn_child()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="ContactMechanics.html#ContactMechanics.Substrates.ElasticSubstrate.subdomain_locations"><code class="docutils literal notranslate"><span class="pre">ElasticSubstrate.subdomain_locations</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -283,7 +277,6 @@
 </li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="ContactMechanics.html#contactmechanics-test-surface-topography-module">ContactMechanics.test_surface_topography module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ContactMechanics.html#module-ContactMechanics">Module contents</a></li>
 </ul>
 </li>

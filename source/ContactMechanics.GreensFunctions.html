@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ContactMechanics.GreensFunctions package &mdash; ContactMechanics 1.8.3.dev6+g5cc9c4c1 documentation</title>
+  <title>ContactMechanics.GreensFunctions package &mdash; ContactMechanics 1.8.3.dev117+geb0196e5 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
@@ -14,7 +14,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=5ad28fa7"></script>
+      <script src="../_static/documentation_options.js?v=caa5cb3c"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -47,6 +47,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../examples.html">Examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../testing.html">Testing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../testing.html#linter">Linter</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../contributing.html">Contributing to ContactMechanics</a></li>
@@ -76,7 +77,6 @@
 <li class="toctree-l2"><a class="reference internal" href="ContactMechanics.html#module-ContactMechanics.PlasticSystemSpecialisations">ContactMechanics.PlasticSystemSpecialisations module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ContactMechanics.html#module-ContactMechanics.Substrates">ContactMechanics.Substrates module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ContactMechanics.html#module-ContactMechanics.Systems">ContactMechanics.Systems module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ContactMechanics.html#contactmechanics-test-surface-topography-module">ContactMechanics.test_surface_topography module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ContactMechanics.html#module-ContactMechanics">Module contents</a></li>
 </ul>
 </li>
@@ -88,6 +88,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#ContactMechanics.GreensFunctions.Anisotropic.AnisotropicGreensFunction.elasticity_tensor"><code class="docutils literal notranslate"><span class="pre">AnisotropicGreensFunction.elasticity_tensor()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ContactMechanics.GreensFunctions.Anisotropic.AnisotropicGreensFunction.find_eigenvalues"><code class="docutils literal notranslate"><span class="pre">AnisotropicGreensFunction.find_eigenvalues()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ContactMechanics.GreensFunctions.Anisotropic.AnisotropicGreensFunction.find_eigenvectors"><code class="docutils literal notranslate"><span class="pre">AnisotropicGreensFunction.find_eigenvectors()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#ContactMechanics.GreensFunctions.Anisotropic.AnisotropicGreensFunction.find_qz"><code class="docutils literal notranslate"><span class="pre">AnisotropicGreensFunction.find_qz()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ContactMechanics.GreensFunctions.Anisotropic.AnisotropicGreensFunction.greens_function"><code class="docutils literal notranslate"><span class="pre">AnisotropicGreensFunction.greens_function()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ContactMechanics.GreensFunctions.Anisotropic.AnisotropicGreensFunction.stiffness"><code class="docutils literal notranslate"><span class="pre">AnisotropicGreensFunction.stiffness()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ContactMechanics.GreensFunctions.Anisotropic.AnisotropicGreensFunction.voigt_from_tensor"><code class="docutils literal notranslate"><span class="pre">AnisotropicGreensFunction.voigt_from_tensor()</span></code></a></li>
@@ -148,11 +149,36 @@
 <dt class="sig sig-object py" id="ContactMechanics.GreensFunctions.Anisotropic.AnisotropicGreensFunction">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ContactMechanics.GreensFunctions.Anisotropic.</span></span><span class="sig-name descname"><span class="pre">AnisotropicGreensFunction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">C11</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">C12</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">C44</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thickness</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">R</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">array([[1.,</span> <span class="pre">0.,</span> <span class="pre">0.],</span> <span class="pre">[0.,</span> <span class="pre">1.,</span> <span class="pre">0.],</span> <span class="pre">[0.,</span> <span class="pre">0.,</span> <span class="pre">1.]])</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ContactMechanics.GreensFunctions.Anisotropic.AnisotropicGreensFunction" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Compute the surface Green’s function for a linear elastic half-space
+with anisotropic elastic constants. The class supports generic
+elastic tensors but presently only cubic elastic constants can be
+passed to the constructor.</p>
+<p>Note that this class fails for an isotropic substrate (the bulk
+operator then has degenerate eigenvalues). Use
+<cite>IsotropicGreensFunction</cite> instead for isotropic materials.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>C11</strong> (<em>float</em>) – C11 elastic constant</p></li>
+<li><p><strong>C12</strong> (<em>float</em>) – C12 elastic constant</p></li>
+<li><p><strong>C44</strong> (<em>float</em>) – C44 elastic constant (shear modulus)</p></li>
+<li><p><strong>thickness</strong> (<em>float</em>) – Thickness of the elastic substrate. If None (default) then a
+substrate of infinite thickness will be computed.</p></li>
+<li><p><strong>R</strong> (<em>np.ndarray</em>) – 3x3 rotation matrix for rotation of the elastic constants.</p></li>
+</ul>
+</dd>
+</dl>
 <p class="rubric">Methods</p>
 <table class="autosummary longtable docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#ContactMechanics.GreensFunctions.Anisotropic.AnisotropicGreensFunction.bulkop" title="ContactMechanics.GreensFunctions.Anisotropic.AnisotropicGreensFunction.bulkop"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bulkop</span></code></a>(qx, qy, qz)</p></td>
 <td><p>Return the linear operator M_il = -C_ijkl q_j q_k</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#ContactMechanics.GreensFunctions.Anisotropic.AnisotropicGreensFunction.find_eigenvalues" title="ContactMechanics.GreensFunctions.Anisotropic.AnisotropicGreensFunction.find_eigenvalues"><code class="xref py py-obj docutils literal notranslate"><span class="pre">find_eigenvalues</span></code></a>(qx, qy)</p></td>
+<td><p>Decay rates Q of the three modes that decay into the substrate, such that qz = -1j * Q.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ContactMechanics.GreensFunctions.Anisotropic.AnisotropicGreensFunction.find_qz" title="ContactMechanics.GreensFunctions.Anisotropic.AnisotropicGreensFunction.find_qz"><code class="xref py py-obj docutils literal notranslate"><span class="pre">find_qz</span></code></a>(qx, qy)</p></td>
+<td><p>Find the out-of-plane wavevectors qz for which the bulk operator M(qx, qy, qz) is singular, i.e. the roots of det(M), which is a polynomial of degree 6 in qz with real coefficients.</p></td>
 </tr>
 </tbody>
 </table>
@@ -164,19 +190,16 @@
 <tr class="row-even"><td><p><strong>elasticity_tensor</strong></p></td>
 <td></td>
 </tr>
-<tr class="row-odd"><td><p><strong>find_eigenvalues</strong></p></td>
+<tr class="row-odd"><td><p><strong>find_eigenvectors</strong></p></td>
 <td></td>
 </tr>
-<tr class="row-even"><td><p><strong>find_eigenvectors</strong></p></td>
+<tr class="row-even"><td><p><strong>greens_function</strong></p></td>
 <td></td>
 </tr>
-<tr class="row-odd"><td><p><strong>greens_function</strong></p></td>
+<tr class="row-odd"><td><p><strong>stiffness</strong></p></td>
 <td></td>
 </tr>
-<tr class="row-even"><td><p><strong>stiffness</strong></p></td>
-<td></td>
-</tr>
-<tr class="row-odd"><td><p><strong>voigt_from_tensor</strong></p></td>
+<tr class="row-even"><td><p><strong>voigt_from_tensor</strong></p></td>
 <td></td>
 </tr>
 </tbody>
@@ -206,12 +229,33 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="ContactMechanics.GreensFunctions.Anisotropic.AnisotropicGreensFunction.find_eigenvalues">
 <span class="sig-name descname"><span class="pre">find_eigenvalues</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">qx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">qy</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ContactMechanics.GreensFunctions.Anisotropic.AnisotropicGreensFunction.find_eigenvalues" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Decay rates Q of the three modes that decay into the substrate, such
+that qz = -1j * Q. For substrates whose elastic constants are
+symmetric under z -&gt; -z, Q is real.</p>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="ContactMechanics.GreensFunctions.Anisotropic.AnisotropicGreensFunction.find_eigenvectors">
 <span class="sig-name descname"><span class="pre">find_eigenvectors</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">qx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">qy</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">qz</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rcond</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-06</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ContactMechanics.GreensFunctions.Anisotropic.AnisotropicGreensFunction.find_eigenvectors" title="Link to this definition"></a></dt>
 <dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="ContactMechanics.GreensFunctions.Anisotropic.AnisotropicGreensFunction.find_qz">
+<span class="sig-name descname"><span class="pre">find_qz</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">qx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">qy</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ContactMechanics.GreensFunctions.Anisotropic.AnisotropicGreensFunction.find_qz" title="Link to this definition"></a></dt>
+<dd><p>Find the out-of-plane wavevectors qz for which the bulk operator
+M(qx, qy, qz) is singular, i.e. the roots of det(M), which is a
+polynomial of degree 6 in qz with real coefficients.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>qz</strong> – The three roots with negative imaginary part, i.e. modes that
+decay into the substrate (z &lt; 0), followed by the three roots
+with positive imaginary part.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>np.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="ContactMechanics.GreensFunctions.Anisotropic.AnisotropicGreensFunction.greens_function">
@@ -237,6 +281,16 @@
 <dt class="sig sig-object py" id="ContactMechanics.GreensFunctions.Isotropic.IsotropicGreensFunction">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">ContactMechanics.GreensFunctions.Isotropic.</span></span><span class="sig-name descname"><span class="pre">IsotropicGreensFunction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">shear_modulus</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">Poisson_ratio</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ContactMechanics.GreensFunctions.Isotropic.IsotropicGreensFunction" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>Compute the surface Green’s function for a linear elastic half-space
+with isotropic elastic constants.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>shear_modulus</strong> (<em>float</em>) – Shear modulus</p></li>
+<li><p><strong>Poisson_ratio</strong> (<em>float</em>) – Poisson ratio</p></li>
+</ul>
+</dd>
+</dl>
 <p class="rubric">Methods</p>
 <table class="docutils align-default">
 <tbody>

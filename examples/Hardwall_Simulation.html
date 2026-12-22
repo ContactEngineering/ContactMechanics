@@ -1,0 +1,567 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulation of Hard-wall contacts with constrained conjugate gradient &mdash; ContactMechanics 1.8.3.dev117+geb0196e5 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=caa5cb3c"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
+      <script defer="defer" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-mml-chtml.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Constrained conjugate-gradient solvers" href="constrained_conjugate_gradients.html" />
+    <link rel="prev" title="Examples" href="../examples.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            ContactMechanics
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Notes</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage.html">Usage</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../examples.html">Examples</a><ul class="current">
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Simulation of Hard-wall contacts with constrained conjugate gradient</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#simulation-of-a-periodic-wavy-surface">Simulation of a periodic wavy surface</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#define-your-simulation-parameters">Define your simulation parameters</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#substrate-computation-of-the-deformation">Substrate: Computation of the Deformation</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#contact-modulus">Contact Modulus</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#periodicfftelastichalfspace">PeriodicFFTElasticHalfSpace</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#interaction">Interaction</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#system">System</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#solve-the-contact-mechanics-problem">Solve the contact mechanics problem</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#given-offset">given offset</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#nonperiodic-contact-hertzian-contact">Nonperiodic Contact: Hertzian contact</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#substrate">Substrate</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#todo">TODO:</a></li>
+<li class="toctree-l2"><a class="reference internal" href="constrained_conjugate_gradients.html">Constrained conjugate-gradient solvers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="dual_conjugate_gradient_1d.html">Dual conjugate-gradient solver for a line scan</a></li>
+<li class="toctree-l2"><a class="reference internal" href="easy_hardwall_simulation.html">Do contact calculations as easily as on contact.engineering in your jupyter notebook</a></li>
+<li class="toctree-l2"><a class="reference internal" href="finite_thickness.html">Resolution</a></li>
+<li class="toctree-l2"><a class="reference internal" href="finite_thickness.html#substrate-with-finite-thickness">Substrate with finite thickness</a></li>
+<li class="toctree-l2"><a class="reference internal" href="plastic_simulation_cone.html">Plastic Simulation</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../testing.html">Testing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../testing.html#linter">Linter</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../contributing.html">Contributing to ContactMechanics</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Package Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../source/ContactMechanics.html">ContactMechanics package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../source/ContactMechanics.GreensFunctions.html">ContactMechanics.GreensFunctions package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../source/ContactMechanics.IO.html">ContactMechanics.IO package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../source/ContactMechanics.Optimization.html">ContactMechanics.Optimization package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../source/ContactMechanics.ReferenceSolutions.html">ContactMechanics.ReferenceSolutions package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../source/ContactMechanics.Tools.html">ContactMechanics.Tools package</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">ContactMechanics</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../examples.html">Examples</a></li>
+      <li class="breadcrumb-item active">Simulation of Hard-wall contacts with constrained conjugate gradient</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/examples/Hardwall_Simulation.ipynb.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mpl</span>
+<span class="n">mpl</span><span class="o">.</span><span class="n">rcParams</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="s2">"axes.grid"</span><span class="p">:</span><span class="kc">False</span><span class="p">})</span>
+</pre></div>
+</div>
+</div>
+</div>
+<section class="tex2jax_ignore mathjax_ignore" id="simulation-of-hard-wall-contacts-with-constrained-conjugate-gradient">
+<h1>Simulation of Hard-wall contacts with constrained conjugate gradient<a class="headerlink" href="#simulation-of-hard-wall-contacts-with-constrained-conjugate-gradient" title="Link to this heading"></a></h1>
+<p>Method is described in I.A. Polonsky, L.M. Keer, Wear 231, 206 (1999)</p>
+<section id="simulation-of-a-periodic-wavy-surface">
+<h2>Simulation of a periodic wavy surface<a class="headerlink" href="#simulation-of-a-periodic-wavy-surface" title="Link to this heading"></a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">ContactMechanics</span><span class="w"> </span><span class="kn">import</span> <span class="n">PeriodicFFTElasticHalfSpace</span><span class="p">,</span> <span class="n">FreeFFTElasticHalfSpace</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">SurfaceTopography</span><span class="w"> </span><span class="kn">import</span> <span class="n">Topography</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ContactMechanics.Factory</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_system</span>
+</pre></div>
+</div>
+</div>
+</div>
+<section id="define-your-simulation-parameters">
+<h3>Define your simulation parameters<a class="headerlink" href="#define-your-simulation-parameters" title="Link to this heading"></a></h3>
+<section id="resolution">
+<h4>Resolution<a class="headerlink" href="#resolution" title="Link to this heading"></a></h4>
+<p>You can choose an arbitrary nb_grid_pts (e.g. this of your measurement), but the fourier transformation algorithm FFT is particularly effective on powers of two.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">nx</span><span class="p">,</span> <span class="n">ny</span> <span class="o">=</span> <span class="mi">64</span><span class="p">,</span> <span class="mi">64</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>physical_sizes</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">sx</span><span class="p">,</span><span class="n">sy</span><span class="o">=</span> <span class="mi">2</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="p">,</span> <span class="mi">2</span><span class="o">*</span><span class="n">np</span><span class="o">.</span><span class="n">pi</span> 
+</pre></div>
+</div>
+</div>
+</div>
+<p>generate a bisinusoidal topography</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">x</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">nx</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span>  <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">sx</span> <span class="o">/</span> <span class="n">nx</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">ny</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span> <span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">sy</span> <span class="o">/</span> <span class="n">ny</span>
+<span class="n">h</span> <span class="o">=</span> <span class="mf">0.1</span>  <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span><span class="o">*</span><span class="n">y</span><span class="p">)</span> 
+
+<span class="n">topography</span> <span class="o">=</span> <span class="n">Topography</span><span class="p">(</span><span class="n">h</span><span class="p">,</span> <span class="n">physical_sizes</span><span class="o">=</span><span class="p">(</span><span class="n">sx</span><span class="p">,</span> <span class="n">sy</span><span class="p">),</span> <span class="n">periodic</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+
+<span class="n">X</span><span class="p">,</span> <span class="n">Y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">nx</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">sx</span><span class="o">/</span><span class="n">nx</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">ny</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">sy</span><span class="o">/</span><span class="n">ny</span><span class="p">,</span> <span class="n">indexing</span><span class="o">=</span><span class="s1">'ij'</span><span class="p">)</span> 
+<span class="n">pcm</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">pcolormesh</span><span class="p">(</span><span class="n">X</span><span class="p">,</span><span class="n">Y</span><span class="p">,</span> <span class="n">topography</span><span class="o">.</span><span class="n">heights</span><span class="p">())</span>
+<span class="n">cb</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">pcm</span><span class="p">,</span><span class="n">ax</span><span class="o">=</span> <span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span> <span class="s2">"height"</span><span class="p">)</span>
+
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"x"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"y"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_aspect</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/f267f6e0c768ba4d8961792e981cc3eb02d48ffc691cdc3b6340478a0e8e2339.png" src="../_images/f267f6e0c768ba4d8961792e981cc3eb02d48ffc691cdc3b6340478a0e8e2339.png" />
+</div>
+</div>
+</section>
+</section>
+</section>
+<section id="substrate-computation-of-the-deformation">
+<h2>Substrate: Computation of the Deformation<a class="headerlink" href="#substrate-computation-of-the-deformation" title="Link to this heading"></a></h2>
+<section id="contact-modulus">
+<h3>Contact Modulus<a class="headerlink" href="#contact-modulus" title="Link to this heading"></a></h3>
+<p>This is the equivalent Young’s Modulus <span class="math notranslate nohighlight">\(E^*\)</span> as defined in Johnson, Contact Mechanics:</p>
+<p><span class="math notranslate nohighlight">\(\frac{1}{E^*} = \frac{1-\nu_1^2}{E_1} + \frac{1-\nu_2^2}{E_2}\)</span></p>
+<p>If one of the two bodies is rigid, one of the terms drops.</p>
+<p>For example for the contact of two steel bodies</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">Es</span> <span class="o">=</span>  <span class="mi">1</span> <span class="o">/</span>  <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span><span class="o">-</span><span class="mf">0.3</span><span class="o">**</span><span class="mi">2</span><span class="p">)</span> <span class="o">/</span> <span class="mi">230000</span><span class="p">)</span> <span class="c1"># MPa</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="periodicfftelastichalfspace">
+<h3>PeriodicFFTElasticHalfSpace<a class="headerlink" href="#periodicfftelastichalfspace" title="Link to this heading"></a></h3>
+<p>The substrates can compute the deformations as a function of the loads on the grid points (and vice-versa).</p>
+<p><code class="docutils literal notranslate"><span class="pre">PeriodicFFTElasticHalfSpace</span></code> works in the Fourier domain because the relation between stress and strain is particularly simple there. For the linear elastic deformation of the halfspace:</p>
+<p>\begin{equation}
+\tilde{p}(\vec{q}) = \frac{E^*}{2} |\vec{q}| \tilde{u}(\vec{q})
+\end{equation}</p>
+<p>Where <span class="math notranslate nohighlight">\(\tilde{p}(\vec{q})\)</span> and <span class="math notranslate nohighlight">\(\tilde{u}(\vec{q})\)</span> are the fourier transformed of <span class="math notranslate nohighlight">\(p(\vec{x})\)</span> and <span class="math notranslate nohighlight">\(u(\vec{x})\)</span>, respectively.</p>
+<p>The proportionality factors depend on the wavevector and are precomputed at the initialization of the simulation according to the topography physical_sizes and nb_grid_pts.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">substrate</span> <span class="o">=</span> <span class="n">PeriodicFFTElasticHalfSpace</span><span class="p">(</span><span class="n">nb_grid_pts</span><span class="o">=</span><span class="p">(</span><span class="n">nx</span><span class="p">,</span><span class="n">ny</span><span class="p">),</span> <span class="n">young</span><span class="o">=</span><span class="n">Es</span><span class="p">,</span> <span class="n">physical_sizes</span> <span class="o">=</span> <span class="p">(</span><span class="n">sx</span><span class="p">,</span> <span class="n">sy</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+</section>
+<section id="interaction">
+<h2>Interaction<a class="headerlink" href="#interaction" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">interaction</span></code> gives the relation between gap <span class="math notranslate nohighlight">\(g\)</span> and pressure <span class="math notranslate nohighlight">\(p\)</span>.</p>
+<p>Here the solution has to satisfy the contact condition: the bodies cannot interpenetrate and the non-contacting surfaces are pressure free</p>
+<p>\begin{array}{c}
+p= 0, g &gt; 0 \
+p \in [0,\infty], g=0  \
+g &gt;= 0<br />
+\end{array}
+with <span class="math notranslate nohighlight">\(p\)</span> the pressure and <span class="math notranslate nohighlight">\(g\)</span> the gap.</p>
+<p>This is equivalent to a hard wall repulsion.</p>
+</section>
+<section id="system">
+<h2>System<a class="headerlink" href="#system" title="Link to this heading"></a></h2>
+<p>topography, interaction and substrate together define a contact mechanics system completely. Depending on which type of interaction and substrate was specified, <code class="docutils literal notranslate"><span class="pre">make_system</span></code> will return the most suited computation algorithm.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">system</span> <span class="o">=</span> <span class="n">make_system</span><span class="p">(</span><span class="n">substrate</span><span class="o">=</span><span class="n">substrate</span><span class="p">,</span> <span class="n">surface</span><span class="o">=</span><span class="n">topography</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</section>
+<section id="solve-the-contact-mechanics-problem">
+<h2>Solve the contact mechanics problem<a class="headerlink" href="#solve-the-contact-mechanics-problem" title="Link to this heading"></a></h2>
+<section id="given-offset">
+<h3>given offset<a class="headerlink" href="#given-offset" title="Link to this heading"></a></h3>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">offset</span> <span class="o">=</span> <span class="mf">0.</span>
+<span class="n">sol</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">minimize_proxy</span><span class="p">(</span><span class="n">offset</span><span class="o">=</span><span class="n">offset</span><span class="p">)</span>
+<span class="k">assert</span> <span class="n">sol</span><span class="o">.</span><span class="n">success</span> 
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span><span class="n">ax</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">pcm</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">pcolormesh</span><span class="p">(</span><span class="n">X</span><span class="p">,</span><span class="n">Y</span><span class="p">,</span> <span class="n">system</span><span class="o">.</span><span class="n">force</span> <span class="o">/</span> <span class="n">system</span><span class="o">.</span><span class="n">area_per_pt</span><span class="p">)</span>
+<span class="n">cb</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">pcm</span><span class="p">,</span><span class="n">ax</span><span class="o">=</span> <span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span> <span class="s2">"pressure (MPa)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_aspect</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/07467eab2cbad61811298404d87906f99bd82492db1ef18e8591593e4a5ba207.png" src="../_images/07467eab2cbad61811298404d87906f99bd82492db1ef18e8591593e4a5ba207.png" />
+</div>
+</div>
+<p>If you solve it for a succession of gaps it’s more efficient to use the solution for the last step as an initial guess.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">axa</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">twinx</span><span class="p">()</span>
+
+<span class="n">disps0</span> <span class="o">=</span> <span class="kc">None</span> <span class="c1"># you don't have a </span>
+<span class="k">for</span> <span class="n">offset</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="o">-</span><span class="mf">0.9</span><span class="p">,</span><span class="o">-</span><span class="mf">0.2</span><span class="p">,</span><span class="mi">10</span><span class="p">)</span> <span class="o">*</span> <span class="mf">0.1</span> <span class="p">:</span>
+    <span class="n">sol</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">minimize_proxy</span><span class="p">(</span><span class="n">offset</span><span class="o">=</span><span class="n">offset</span><span class="p">,</span> <span class="n">initial_displacements</span> <span class="o">=</span> <span class="n">disps0</span><span class="p">,</span> <span class="n">pentol</span><span class="o">=</span> <span class="mf">1e-9</span><span class="p">,</span> <span class="n">maxiter</span> <span class="o">=</span> <span class="mi">100000</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">sol</span><span class="o">.</span><span class="n">success</span><span class="p">,</span> <span class="s2">"</span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">sol</span><span class="p">)</span>
+    <span class="n">disps0</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">disp</span>
+    
+    <span class="n">lf</span><span class="p">,</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">offset</span><span class="p">,</span> <span class="n">system</span><span class="o">.</span><span class="n">compute_normal_force</span><span class="p">()</span> <span class="o">/</span> <span class="p">(</span><span class="n">sx</span> <span class="o">*</span> <span class="n">sy</span><span class="p">),</span> <span class="s2">"vk"</span><span class="p">)</span>
+    <span class="n">la</span><span class="p">,</span> <span class="o">=</span> <span class="n">axa</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">offset</span><span class="p">,</span> <span class="n">system</span><span class="o">.</span><span class="n">compute_contact_area</span><span class="p">()</span> <span class="o">/</span> <span class="p">(</span><span class="n">sx</span> <span class="o">*</span> <span class="n">sy</span><span class="p">),</span> <span class="s2">"sg"</span><span class="p">)</span>
+    
+    <span class="n">figc</span><span class="p">,</span><span class="n">axc</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+    <span class="n">pcm</span> <span class="o">=</span> <span class="n">axc</span><span class="o">.</span><span class="n">pcolormesh</span><span class="p">(</span><span class="n">X</span><span class="p">,</span><span class="n">Y</span><span class="p">,</span> <span class="n">system</span><span class="o">.</span><span class="n">force</span> <span class="o">/</span> <span class="n">system</span><span class="o">.</span><span class="n">area_per_pt</span><span class="p">)</span>
+    <span class="n">cb</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">pcm</span><span class="p">,</span><span class="n">ax</span><span class="o">=</span> <span class="n">axc</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span> <span class="s2">"pressure (MPa)"</span><span class="p">)</span>
+    <span class="n">axc</span><span class="o">.</span><span class="n">set_aspect</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    
+<span class="n">lf</span><span class="o">.</span><span class="n">set_label</span><span class="p">(</span><span class="s2">"mean pressure"</span><span class="p">)</span>
+<span class="n">la</span><span class="o">.</span><span class="n">set_label</span><span class="p">(</span><span class="s2">"relative area"</span><span class="p">)</span>
+<span class="n">axa</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"(MPa)"</span><span class="p">)</span>
+<span class="n">axa</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"A_</span><span class="si">{real}</span><span class="s2"> / A_</span><span class="si">{nominal}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Text(0, 0.5, 'A_{real} / A_{nominal}')
+</pre></div>
+</div>
+<img alt="../_images/ea9ba69fa63d58af9699e35c5e307204f1e764aa3ae2248b8e7b4dfa750405f1.png" src="../_images/ea9ba69fa63d58af9699e35c5e307204f1e764aa3ae2248b8e7b4dfa750405f1.png" />
+<img alt="../_images/57bf9df330654c8e49bad74dbcfc3d953cab4f3ee8e421c6e74afc63ffa11e01.png" src="../_images/57bf9df330654c8e49bad74dbcfc3d953cab4f3ee8e421c6e74afc63ffa11e01.png" />
+<img alt="../_images/f12d368458313346acad5c0a48b937cce28bd4f66dad5a085bf3dfff126d8550.png" src="../_images/f12d368458313346acad5c0a48b937cce28bd4f66dad5a085bf3dfff126d8550.png" />
+<img alt="../_images/df9f41a46bbe12f572db9cc07acbc47c4d33ea09329ca095880016e476e8459e.png" src="../_images/df9f41a46bbe12f572db9cc07acbc47c4d33ea09329ca095880016e476e8459e.png" />
+<img alt="../_images/a4c182f170501c9b1c513f4d73023b70d3df9bd6f430f766ef9f446ca932b0da.png" src="../_images/a4c182f170501c9b1c513f4d73023b70d3df9bd6f430f766ef9f446ca932b0da.png" />
+<img alt="../_images/1f67106dd9761312ac6fd2faa9b77ef5d4c419f319ef5005f549a282a6de4757.png" src="../_images/1f67106dd9761312ac6fd2faa9b77ef5d4c419f319ef5005f549a282a6de4757.png" />
+<img alt="../_images/c0319cc4170fc061bc594dca50332e3aaac5205c4c28d7df2fa2228da6d8c968.png" src="../_images/c0319cc4170fc061bc594dca50332e3aaac5205c4c28d7df2fa2228da6d8c968.png" />
+<img alt="../_images/5902cc2bee68f2c0c23bbd505b8926d0ba7087860e44fafa1b7e30222013e6ee.png" src="../_images/5902cc2bee68f2c0c23bbd505b8926d0ba7087860e44fafa1b7e30222013e6ee.png" />
+<img alt="../_images/e599e35eb2810c8fae77778fd36d4b588d7c09df5ff04b2e09fb89809cbb7cbc.png" src="../_images/e599e35eb2810c8fae77778fd36d4b588d7c09df5ff04b2e09fb89809cbb7cbc.png" />
+<img alt="../_images/a4f74b0e41c0287c4199b873bb943c53695791ac778cf978c62d398bb7fee9c4.png" src="../_images/a4f74b0e41c0287c4199b873bb943c53695791ac778cf978c62d398bb7fee9c4.png" />
+<img alt="../_images/8d9bfdead34c9fdb8f3e6bb3fd0ab07a287d74c601ba7e735b21bab8ad0069d7.png" src="../_images/8d9bfdead34c9fdb8f3e6bb3fd0ab07a287d74c601ba7e735b21bab8ad0069d7.png" />
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">sol</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>    message: Polonsky converged
+    success: True
+        fun: 1508.474136870956
+          x: [[ 8.846e-03  8.876e-03 ...  8.962e-03  8.876e-03]
+              [ 8.944e-03  9.172e-03 ...  8.682e-03  8.782e-03]
+              ...
+              [ 9.236e-03  8.878e-03 ...  1.019e-02  9.677e-03]
+              [ 8.944e-03  8.782e-03 ...  9.460e-03  9.172e-03]]
+        nit: 27
+       nfev: 56
+      maxcv:  max_pen: 2.850890912231563e-10
+             max_pres: 0.0
+        jac: [[-0.000e+00 -0.000e+00 ... -0.000e+00 -0.000e+00]
+              [-0.000e+00 -0.000e+00 ... -0.000e+00 -0.000e+00]
+              ...
+              [-0.000e+00 -0.000e+00 ... -0.000e+00 -0.000e+00]
+              [-0.000e+00 -0.000e+00 ... -0.000e+00 -0.000e+00]]
+ active_set: [[False False ... False False]
+              [False False ... False False]
+              ...
+              [False False ... False False]
+              [False False ... False False]]
+     offset: -0.020000000000000004
+</pre></div>
+</div>
+</div>
+</div>
+<p>It is also possible to impose the force instead of penetration</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">axa</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">twinx</span><span class="p">()</span>
+
+<span class="n">disps0</span> <span class="o">=</span> <span class="kc">None</span> <span class="c1"># you don't have a </span>
+<span class="k">for</span> <span class="n">external_force</span> <span class="ow">in</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">100000</span><span class="p">,</span><span class="mi">10</span><span class="p">)[</span><span class="mi">1</span><span class="p">:]</span>  <span class="p">:</span>
+    <span class="n">sol</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">minimize_proxy</span><span class="p">(</span><span class="n">external_force</span><span class="o">=</span><span class="n">external_force</span><span class="p">,</span> <span class="n">initial_displacements</span> <span class="o">=</span> <span class="n">disps0</span><span class="p">,</span> <span class="n">forcetol</span><span class="o">=</span> <span class="mf">1e-4</span><span class="p">,</span> <span class="n">maxiter</span> <span class="o">=</span> <span class="mi">100000</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">sol</span><span class="o">.</span><span class="n">success</span><span class="p">,</span> <span class="s2">"</span><span class="si">{}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">sol</span><span class="p">)</span>
+    <span class="n">disps0</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">disp</span>
+    
+    <span class="n">lf</span><span class="p">,</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">external_force</span><span class="p">,</span> <span class="n">sol</span><span class="o">.</span><span class="n">offset</span><span class="p">,</span> <span class="s2">"vk"</span><span class="p">)</span>
+    <span class="n">la</span><span class="p">,</span> <span class="o">=</span> <span class="n">axa</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">external_force</span><span class="p">,</span> <span class="n">system</span><span class="o">.</span><span class="n">compute_contact_area</span><span class="p">()</span> <span class="o">/</span> <span class="p">(</span><span class="n">sx</span> <span class="o">*</span> <span class="n">sy</span><span class="p">),</span> <span class="s2">"sg"</span><span class="p">)</span>
+    
+    <span class="n">figc</span><span class="p">,</span><span class="n">axc</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+    <span class="n">pcm</span> <span class="o">=</span> <span class="n">axc</span><span class="o">.</span><span class="n">pcolormesh</span><span class="p">(</span><span class="n">X</span><span class="p">,</span><span class="n">Y</span><span class="p">,</span> <span class="n">system</span><span class="o">.</span><span class="n">force</span> <span class="o">/</span> <span class="n">system</span><span class="o">.</span><span class="n">area_per_pt</span><span class="p">)</span>
+    <span class="n">cb</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">pcm</span><span class="p">,</span><span class="n">ax</span><span class="o">=</span> <span class="n">axc</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span> <span class="s2">"pressure (MPa)"</span><span class="p">)</span>
+    <span class="n">axc</span><span class="o">.</span><span class="n">set_aspect</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+    
+<span class="n">lf</span><span class="o">.</span><span class="n">set_label</span><span class="p">(</span><span class="s2">"offset"</span><span class="p">)</span>
+<span class="n">la</span><span class="o">.</span><span class="n">set_label</span><span class="p">(</span><span class="s2">"relative area"</span><span class="p">)</span>
+<span class="n">axa</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">legend</span><span class="p">()</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"(MPa)"</span><span class="p">)</span>
+<span class="n">axa</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"A_</span><span class="si">{real}</span><span class="s2"> / A_</span><span class="si">{nominal}</span><span class="s2">"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Text(0, 0.5, 'A_{real} / A_{nominal}')
+</pre></div>
+</div>
+<img alt="../_images/fd90952b9b149be295b02acc0c8caa837d6cfc50ef4fe15a418fb0980a467292.png" src="../_images/fd90952b9b149be295b02acc0c8caa837d6cfc50ef4fe15a418fb0980a467292.png" />
+<img alt="../_images/810d9d2a1a4ddad83aec33ce8f5c666176ddc161e31704e769db53de7ec142c8.png" src="../_images/810d9d2a1a4ddad83aec33ce8f5c666176ddc161e31704e769db53de7ec142c8.png" />
+<img alt="../_images/deed3b43c3235824c659df72bb1cd272126b624ad2d8933c0b3bbdf6844ed20c.png" src="../_images/deed3b43c3235824c659df72bb1cd272126b624ad2d8933c0b3bbdf6844ed20c.png" />
+<img alt="../_images/aec2de1eeb5bf20966d734dc3a1f648d199671d73e05866f54da6de20cfc5837.png" src="../_images/aec2de1eeb5bf20966d734dc3a1f648d199671d73e05866f54da6de20cfc5837.png" />
+<img alt="../_images/fbaf6ed0cb94aefb0979fcf23212c1a501264adc1aeabdc29fcf74729cbb1b61.png" src="../_images/fbaf6ed0cb94aefb0979fcf23212c1a501264adc1aeabdc29fcf74729cbb1b61.png" />
+<img alt="../_images/e291ae3a54e637b9066d60d9cc0c9163806a9ca36d21ad39ca932f30bf633ee1.png" src="../_images/e291ae3a54e637b9066d60d9cc0c9163806a9ca36d21ad39ca932f30bf633ee1.png" />
+<img alt="../_images/b7f6ddbb23385ca7977a14c99ac1c04071de17a32e2b17f1cc7a20e37f45efd2.png" src="../_images/b7f6ddbb23385ca7977a14c99ac1c04071de17a32e2b17f1cc7a20e37f45efd2.png" />
+<img alt="../_images/598d97c5365e50212e5966afc1c0f45b40e7522ff7312c4eb43d5e9a51b3efba.png" src="../_images/598d97c5365e50212e5966afc1c0f45b40e7522ff7312c4eb43d5e9a51b3efba.png" />
+<img alt="../_images/b79f3dd2e6d3893be4f5f1da1ddc784af719fd5d40172a60ec01391fcd533dbc.png" src="../_images/b79f3dd2e6d3893be4f5f1da1ddc784af719fd5d40172a60ec01391fcd533dbc.png" />
+<img alt="../_images/902c239eeb3334b09e9a77285cfc129e32e701745c33985b3170ff7d58350a92.png" src="../_images/902c239eeb3334b09e9a77285cfc129e32e701745c33985b3170ff7d58350a92.png" />
+</div>
+</div>
+</section>
+</section>
+</section>
+<section class="tex2jax_ignore mathjax_ignore" id="nonperiodic-contact-hertzian-contact">
+<h1>Nonperiodic Contact: Hertzian contact<a class="headerlink" href="#nonperiodic-contact-hertzian-contact" title="Link to this heading"></a></h1>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">SurfaceTopography</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_sphere</span>
+<span class="n">topography</span> <span class="o">=</span> <span class="n">make_sphere</span><span class="p">(</span><span class="n">radius</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">nb_grid_pts</span><span class="o">=</span><span class="p">(</span><span class="n">nx</span><span class="p">,</span><span class="n">ny</span><span class="p">),</span> <span class="n">physical_sizes</span><span class="o">=</span><span class="p">(</span><span class="n">sx</span><span class="p">,</span> <span class="n">sy</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">X</span><span class="p">,</span> <span class="n">Y</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">meshgrid</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">nx</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">sx</span><span class="o">/</span><span class="n">nx</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="n">ny</span><span class="o">+</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">sy</span><span class="o">/</span><span class="n">ny</span><span class="p">,</span> <span class="n">indexing</span><span class="o">=</span><span class="s1">'ij'</span><span class="p">)</span> 
+<span class="n">pcm</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">pcolormesh</span><span class="p">(</span><span class="n">X</span><span class="p">,</span><span class="n">Y</span><span class="p">,</span> <span class="n">topography</span><span class="o">.</span><span class="n">heights</span><span class="p">())</span>
+<span class="n">cb</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">pcm</span><span class="p">,</span><span class="n">ax</span><span class="o">=</span> <span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span> <span class="s2">"height"</span><span class="p">)</span>
+
+<span class="n">ax</span><span class="o">.</span><span class="n">set_xlabel</span><span class="p">(</span><span class="s2">"x"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_ylabel</span><span class="p">(</span><span class="s2">"y"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_aspect</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/b96867ded00dd1700a5ad6753f37930b13a0b2fd52b651562391750d50e9a248.png" src="../_images/b96867ded00dd1700a5ad6753f37930b13a0b2fd52b651562391750d50e9a248.png" />
+</div>
+</div>
+<section id="substrate">
+<h2>Substrate<a class="headerlink" href="#substrate" title="Link to this heading"></a></h2>
+<p>The only difference here is that you have to use <code class="docutils literal notranslate"><span class="pre">FreeFFTElasticHalfspace</span></code> as a substrate. It uses almost the same method for the computation of the deformations, that actually uses periodic loading.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">substrate</span><span class="o">=</span><span class="n">FreeFFTElasticHalfSpace</span><span class="p">(</span><span class="n">topography</span><span class="o">.</span><span class="n">nb_grid_pts</span><span class="p">,</span> <span class="n">Es</span><span class="p">,</span> <span class="n">physical_sizes</span><span class="o">=</span><span class="n">topography</span><span class="o">.</span><span class="n">physical_sizes</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<p>Internally, <code class="docutils literal notranslate"><span class="pre">FreeFFTElasticHalfspace</span></code> computes the deformations on a domain four times larger (in area) than the domain of interest where pressures are applied (active region). The padding regions are added so that the periodic replicas of the applied pressure do not have an influence on the active domain.</p>
+<p>This will not necessarily affect the way you perform the simulation and exploit it but keep this in mind when allocating computation resources.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">substrate</span><span class="o">.</span><span class="n">nb_grid_pts</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(64, 64)
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">substrate</span><span class="o">.</span><span class="n">nb_domain_grid_pts</span> <span class="c1"># in mpi (future) version this is called domain_resolution</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>(128, 128)
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">system</span><span class="o">=</span><span class="n">make_system</span><span class="p">(</span><span class="n">substrate</span><span class="o">=</span><span class="n">substrate</span><span class="p">,</span> <span class="n">surface</span><span class="o">=</span><span class="n">topography</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">offset</span> <span class="ow">in</span> <span class="p">[</span><span class="mf">0.001</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">]:</span>
+    <span class="n">sol</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">minimize_proxy</span><span class="p">(</span><span class="n">offset</span><span class="o">=</span><span class="n">offset</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">sol</span><span class="o">.</span><span class="n">success</span> 
+    <span class="n">fig</span><span class="p">,</span><span class="n">ax</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+    <span class="n">pcm</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">pcolormesh</span><span class="p">(</span><span class="n">X</span><span class="p">,</span><span class="n">Y</span><span class="p">,</span> <span class="n">system</span><span class="o">.</span><span class="n">force</span> <span class="o">/</span> <span class="n">system</span><span class="o">.</span><span class="n">area_per_pt</span><span class="p">)</span>
+    <span class="n">cb</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">pcm</span><span class="p">,</span><span class="n">ax</span><span class="o">=</span> <span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span> <span class="s2">"pressure (MPa)"</span><span class="p">)</span>
+    <span class="n">ax</span><span class="o">.</span><span class="n">set_aspect</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/4b080cb23fc9d62f977caf86550b4d4d54ac44e57f69a6f436cec8c113761422.png" src="../_images/4b080cb23fc9d62f977caf86550b4d4d54ac44e57f69a6f436cec8c113761422.png" />
+<img alt="../_images/22bda1030f6bfb8bff61e682313e21bcc81817b43de4ef4d4b1b6a7246581ce9.png" src="../_images/22bda1030f6bfb8bff61e682313e21bcc81817b43de4ef4d4b1b6a7246581ce9.png" />
+</div>
+</div>
+<p>Make sure the computational domain is big enough for your load !</p>
+<p>If the pressures at the outer ring of the computational domain are not zero, the boundaries of the domain are probably inhibitting the motion of the contact line. That’s why the <code class="docutils literal notranslate"><span class="pre">FreeBoundaryError</span></code> is raised.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">offset</span> <span class="o">=</span> <span class="mf">0.2</span>
+<span class="n">sol</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">minimize_proxy</span><span class="p">(</span><span class="n">offset</span><span class="o">=</span><span class="n">offset</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>/home/runner/work/ContactMechanics/venv/lib/python3.14/site-packages/ContactMechanics/FFTElasticHalfSpace.py:1286: UserWarning: The forces are not zero at the boundary of the active domain. This is typically an indication that the contact geometry exceeds the bounds of the domain. Since this is a nonperiodic calculation, you may want to increase the size of your domain. If you are sure that the calculation is correct, set check_boundaries to False.
+  warnings.warn(str(err))
+</pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="n">fig</span><span class="p">,</span><span class="n">ax</span><span class="o">=</span><span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
+<span class="n">pcm</span> <span class="o">=</span> <span class="n">ax</span><span class="o">.</span><span class="n">pcolormesh</span><span class="p">(</span><span class="n">X</span><span class="p">,</span><span class="n">Y</span><span class="p">,</span> <span class="n">system</span><span class="o">.</span><span class="n">force</span> <span class="o">/</span> <span class="n">system</span><span class="o">.</span><span class="n">area_per_pt</span><span class="p">)</span>
+<span class="n">cb</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">colorbar</span><span class="p">(</span><span class="n">pcm</span><span class="p">,</span><span class="n">ax</span><span class="o">=</span> <span class="n">ax</span><span class="p">,</span> <span class="n">label</span><span class="o">=</span> <span class="s2">"pressure (MPa)"</span><span class="p">)</span>
+<span class="n">ax</span><span class="o">.</span><span class="n">set_aspect</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/f590b88f48aad966ac0d5f5164ecf337d8c54a51f5c743286591f27ac74fdba1.png" src="../_images/f590b88f48aad966ac0d5f5164ecf337d8c54a51f5c743286591f27ac74fdba1.png" />
+</div>
+</div>
+</section>
+</section>
+<section class="tex2jax_ignore mathjax_ignore" id="todo">
+<h1>TODO:<a class="headerlink" href="#todo" title="Link to this heading"></a></h1>
+<ul class="simple">
+<li><p>Factory that puts together the system (automate a part of this code)</p></li>
+</ul>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../examples.html" class="btn btn-neutral float-left" title="Examples" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="constrained_conjugate_gradients.html" class="btn btn-neutral float-right" title="Constrained conjugate-gradient solvers" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2015-2020 The Authors.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

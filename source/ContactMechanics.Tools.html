@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ContactMechanics.Tools package &mdash; ContactMechanics 1.8.3.dev6+g5cc9c4c1 documentation</title>
+  <title>ContactMechanics.Tools package &mdash; ContactMechanics 1.8.3.dev117+geb0196e5 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
@@ -14,7 +14,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=5ad28fa7"></script>
+      <script src="../_static/documentation_options.js?v=caa5cb3c"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/js/theme.js"></script>
@@ -46,6 +46,7 @@
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../usage.html">Usage</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../examples.html">Examples</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../testing.html">Testing</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../testing.html#linter">Linter</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../contributing.html">Contributing to ContactMechanics</a></li>
@@ -75,7 +76,6 @@
 <li class="toctree-l2"><a class="reference internal" href="ContactMechanics.html#module-ContactMechanics.PlasticSystemSpecialisations">ContactMechanics.PlasticSystemSpecialisations module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ContactMechanics.html#module-ContactMechanics.Substrates">ContactMechanics.Substrates module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ContactMechanics.html#module-ContactMechanics.Systems">ContactMechanics.Systems module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="ContactMechanics.html#contactmechanics-test-surface-topography-module">ContactMechanics.test_surface_topography module</a></li>
 <li class="toctree-l2"><a class="reference internal" href="ContactMechanics.html#module-ContactMechanics">Module contents</a></li>
 </ul>
 </li>
@@ -109,9 +109,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#ContactMechanics.Tools.common.compare_containers"><code class="docutils literal notranslate"><span class="pre">compare_containers()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ContactMechanics.Tools.common.compute_wavevectors"><code class="docutils literal notranslate"><span class="pre">compute_wavevectors()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ContactMechanics.Tools.common.evaluate_gradient"><code class="docutils literal notranslate"><span class="pre">evaluate_gradient()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#ContactMechanics.Tools.common.fftn"><code class="docutils literal notranslate"><span class="pre">fftn()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ContactMechanics.Tools.common.get_q_from_lambda"><code class="docutils literal notranslate"><span class="pre">get_q_from_lambda()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="#ContactMechanics.Tools.common.ifftn"><code class="docutils literal notranslate"><span class="pre">ifftn()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#ContactMechanics.Tools.common.mean_err"><code class="docutils literal notranslate"><span class="pre">mean_err()</span></code></a></li>
 </ul>
 </li>
@@ -300,39 +298,9 @@ delta – step width</p>
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="ContactMechanics.Tools.common.fftn">
-<span class="sig-prename descclassname"><span class="pre">ContactMechanics.Tools.common.</span></span><span class="sig-name descname"><span class="pre">fftn</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">arr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">integral</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ContactMechanics.Tools.common.fftn" title="Link to this definition"></a></dt>
-<dd><p>n-dimensional fft according to the conventions detailed in
-power_spectrum.tex in the notes folder.</p>
-<p>Keyword Arguments:
-arr      – Input array, can be complex
-integral – depending of dimensionality:</p>
-<blockquote>
-<div><p>1D: Length of domain
-2D: Area
-etc</p>
-</div></blockquote>
-</dd></dl>
-
-<dl class="py function">
 <dt class="sig sig-object py" id="ContactMechanics.Tools.common.get_q_from_lambda">
 <span class="sig-prename descclassname"><span class="pre">ContactMechanics.Tools.common.</span></span><span class="sig-name descname"><span class="pre">get_q_from_lambda</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lambda_min</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lambda_max</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ContactMechanics.Tools.common.get_q_from_lambda" title="Link to this definition"></a></dt>
 <dd><p>Conversion between wavelength and angular frequency</p>
-</dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="ContactMechanics.Tools.common.ifftn">
-<span class="sig-prename descclassname"><span class="pre">ContactMechanics.Tools.common.</span></span><span class="sig-name descname"><span class="pre">ifftn</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">arr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">integral</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ContactMechanics.Tools.common.ifftn" title="Link to this definition"></a></dt>
-<dd><p>n-dimensional ifft according to the conventions detailed in
-power_spectrum.tex in the notes folder.</p>
-<p>Keyword Arguments:
-arr      – Input array, can be complex
-integral – depending of dimensionality:</p>
-<blockquote>
-<div><p>1D: Length of domain
-2D: Area
-etc</p>
-</div></blockquote>
 </dd></dl>
 
 <dl class="py function">

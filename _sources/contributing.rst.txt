@@ -50,14 +50,20 @@ Prepend you commits with a shortcut indicating the type of changes they contain:
 - TST: Changes to the unit test environment
 - CI: Changes to the CI configuration
 
-The changelog will be based on the content of the commits with tag BUG, API and ENH.
-
 Examples:
 
 - If your are working on a new feature, use ENH on the commit making the feature ready. Before use the WIP tag.
 - use TST when your changes only deal with the testing environment. If you fix a bug and implement the test for it, use BUG.
 - minor changes that doesn't change the codes behaviour (for example rewrite file in a cleaner or slightly efficienter way) belong to the tag MAINT
 - if you change documentation files without changing the code, use DOC; if you also change code in the same commit, use another shortcut
+
+Changelog
+=========
+
+Every pull request adds its changelog entry as a file of its own in the folder `changelog.d`, named `<name>.<type>.md`
+where the type is the shortcut in lowercase, e.g. `my-branch.bug.md`. Do not edit `ContactMechanics/ChangeLog.md`;
+towncrier builds it from these files at the next release. `changelog.d/README.md` describes the style and the release
+steps. Pull requests without user-visible changes take the `no-changelog` label.
 
 Authors
 =======
