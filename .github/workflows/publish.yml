@@ -13,6 +13,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-26.04
+    permissions:
+      # to push the documentation to gh-pages
+      contents: write
 
     steps:
     - uses: actions/checkout@v7
