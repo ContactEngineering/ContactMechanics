@@ -21,16 +21,22 @@ v1.9.0 (not yet released)
 - MAINT: Require numpy 2.2.5 or later (older versions break the FFT engine),
   scipy 1.13 or later and a recent DiscoverVersion
 - CI: Test Python 3.15 and the oldest supported versions of all dependencies
-- BUG: Green's function of nonperiodic substrates is accurate to 1e-10 on
-  large grids (previously 1e-4)
-- BUG: Semi-periodic substrates converge with the number of periodic images
-  and work in parallel runs
-- BUG: Anisotropic Green's function works for all crystal orientations, the
-  isotropic one for small wavevectors
-- BUG: Periodic substrates no longer crash in 1D with a vanishing stiffness of
-  the uniform mode or for incompressible layers
-- ENH: Nonperiodic substrates accept a Poisson ratio
-- API: Removed unused substrate base classes and FFT helpers
+- BUG: Primal and dual solvers reported wrong forces and gaps after
+  converging; the state is now computed from the solution
+- BUG: Default tolerances of the primal and dual solvers scale with the
+  problem instead of depending on the system of units
+- BUG: Primal and dual solvers no longer crash without an initial guess; the
+  dual energy is correct in parallel runs
+- ENH: Primal solver supports nonperiodic substrates and logging
+- BUG: Sign and grid of the substrate force no longer depend on the solver
+  that computed the state
+- API: The normal force is positive for compressive contact, also after
+  evaluating the elastic energy
+- DOC: Sign conventions of forces and the results of the solvers
+- DOC: Example notebooks are part of the documentation; the documentation
+  shows the parameters of constructors
+- DOC: Self-contained examples for the size of contact patches and the
+  contact area as a function of load
 
 v1.8.3 (28Jul26)
 ----------------
