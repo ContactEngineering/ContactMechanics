@@ -2,5 +2,20 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended"
+  ],
+  "packageRules": [
+    {
+      "description": "The minimum-versions job tests the oldest supported Python version",
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchFileNames": [
+        ".github/workflows/test.yml"
+      ],
+      "matchDepNames": [
+        "python"
+      ],
+      "enabled": false
+    }
   ]
 }

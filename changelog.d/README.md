@@ -55,7 +55,7 @@ python .github/check_changelog_fragments.py
 
 The first prints the section the fragments would make, without changing anything.
 The second checks the fragments against the style (with file arguments, just
-those). It needs Python 3.11 or later, or `tomli` on Python 3.10.
+those).
 
 ## Releasing
 

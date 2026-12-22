@@ -134,7 +134,6 @@ fourier_buffer.p <--> np.fft.rfft2(a.T).T <--> np.fft.rfft2(a, axes=(1, 0))
 
 import warnings
 from collections import namedtuple
-from typing import Tuple
 
 import numpy as np
 import numpy.typing as npt
@@ -1300,10 +1299,10 @@ class SemiPeriodicFFTElasticHalfSpace(FreeFFTElasticHalfSpace):
 
     def __init__(
             self,
-            nb_grid_pts: Tuple[int, int],
+            nb_grid_pts: tuple[int, int],
             young: float,
-            physical_sizes: Tuple[float, float] = (2 * np.pi, 2 * np.pi),
-            periodicity: Tuple[bool, bool] = (False, True),
+            physical_sizes: tuple[float, float] = (2 * np.pi, 2 * np.pi),
+            periodicity: tuple[bool, bool] = (False, True),
             n_images: int = 10,
             fft: str = "serial",
             communicator=None,
@@ -1537,7 +1536,7 @@ class SemiPeriodicFFTElasticHalfSpace(FreeFFTElasticHalfSpace):
 
         return G_real_ordered
 
-    def get_G_real_slices(self) -> Tuple[NDArray, NDArray]:
+    def get_G_real_slices(self) -> tuple[NDArray, NDArray]:
         """
         For analysis purposes.
         Returns two 1d middle slices of the G_real array, in x- and y-direction
