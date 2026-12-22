@@ -49,6 +49,76 @@ changelog = "https://github.com/ContactEngineering/ContactMechanics/blob/master/
 [project.scripts]
 ce_hard_wall = "ContactMechanics.CommandLineInterface.HardWall:main"
 
+[tool.towncrier]
+# Changelog fragments: see changelog.d/README.md.
+directory = "changelog.d"
+filename = "ContactMechanics/ChangeLog.md"
+template = "changelog.d/template.md.j2"
+start_string = "<!-- towncrier release notes start -->\n"
+# The template renders the version heading itself, in this changelog's style.
+title_format = ""
+issue_format = ""
+ignore = ["README.md", "template.md.j2"]
+wrap = false
+
+[[tool.towncrier.type]]
+directory = "api"
+name = "API"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "enh"
+name = "ENH"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "bug"
+name = "BUG"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "perf"
+name = "PERF"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "sec"
+name = "SEC"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "build"
+name = "BUILD"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "maint"
+name = "MAINT"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "tst"
+name = "TST"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "doc"
+name = "DOC"
+showcontent = true
+
+[[tool.towncrier.type]]
+directory = "ci"
+name = "CI"
+showcontent = true
+
+[tool.changelog-fragments]
+# The style .github/check_changelog_fragments.py checks fragments against;
+# see changelog.d/README.md. `wrap` must match the template.
+wrap = 92
+max-lines = 2
+max-chars = 200
+forbid = ["env", "references"]
+
 [tool.black]
 line-length = 88
 target-version = ["py310", "py311", "py312", "py313", "py314"]
