@@ -44,7 +44,7 @@ docs = [
 [project.urls]
 documentation = "https://contactengineering.github.io/ContactMechanics/"
 repository = "https://github.com/ContactEngineering/ContactMechanics"
-changelog = "https://github.com/ContactEngineering/ContactMechanics/blob/master/ContactMechanics/ChangeLog.md"
+changelog = "https://github.com/ContactEngineering/ContactMechanics/blob/main/ContactMechanics/ChangeLog.md"
 
 [project.scripts]
 ce_hard_wall = "ContactMechanics.CommandLineInterface.HardWall:main"

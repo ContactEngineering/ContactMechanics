@@ -59,7 +59,7 @@ those).
 
 ## Releasing
 
-On a release branch off `master`:
+On a release branch off `main`:
 
 ```sh
 uvx towncrier build --yes --version 1.9.0 --date "$(LC_ALL=C date -u +%d%b%y)"
@@ -71,7 +71,7 @@ That writes the `v1.9.0 (DDMonYY)` section at the top of `ChangeLog.md` and
 
 ## Checks
 
-The `Changelog fragment` check fails a PR into `master` that adds no fragment or
+The `Changelog fragment` check fails a PR into `main` that adds no fragment or
 edits `ChangeLog.md` directly. A release PR, which edits `ChangeLog.md` and
 deletes fragments, passes. The `no-changelog` label lifts both rules, but the
 fragments a PR adds or changes are always checked against the style.
