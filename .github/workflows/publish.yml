@@ -61,7 +61,7 @@ jobs:
         # the return code.
 
     - name: Push documentation changes
-      if: github.ref == 'refs/heads/master'
+      if: github.ref == 'refs/heads/main'
       uses: ad-m/github-push-action@master
       with:
         branch: gh-pages
