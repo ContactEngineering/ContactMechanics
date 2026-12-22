@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 from ContactMechanics.Tools.Logger import screen, Logger
 
+
 # import matplotlib.pyplot as plt
 
 @pytest.mark.parametrize("s", [1., 2.])
@@ -24,32 +25,34 @@ def test_primal_obj(s):
 
     offset = 0.05
 
-    init_gap = np.zeros((nx, ny))  # .flatten()
-    disp = init_gap + surface.heights() + offset
+    # Feasible initial gap with free variables; in this full-contact case the
+    # default (undeformed substrate) has all variables on the bound, from
+    # which 'ccg-with-restart' cannot start.
+    init_gap = surface.heights() + offset
 
-    res = system.primal_minimize_proxy(offset, init_gap=disp,
-                                       solver='ccg-without-restart', )
+    res = system.primal_minimize_proxy(offset, init_gap=init_gap,
+                                       solver='ccg-without-restart')
 
     assert res.success
     CA_bug = res.x.reshape((nx, ny)) == 0  # Contact area
-    force_bug = res.jac
+    force_bug = system.force
     gap_bug = res.x
     gap_bug = gap_bug.reshape((nx, ny))
 
-    res = system.primal_minimize_proxy(offset, init_gap=disp,
-                                       solver='ccg-with-restart', )
+    res = system.primal_minimize_proxy(offset, init_gap=init_gap,
+                                       solver='ccg-with-restart')
 
     assert res.success
     CA_pk = res.x.reshape((nx, ny)) == 0  # Contact are
-    force_pk = res.jac
+    force_pk = system.force
     gap_pk = res.x
     gap_pk = gap_pk.reshape((nx, ny))
 
-    res = system.primal_minimize_proxy(offset, init_gap=disp,
-                                       solver='l-bfgs-b', )
+    res = system.primal_minimize_proxy(offset, init_gap=init_gap,
+                                       solver='l-bfgs-b')
     assert res.success
     CA_lbfgsb = res.x.reshape((nx, ny)) == 0  # Contact area
-    force_lbfgsb = res.jac
+    force_lbfgsb = system.force
     gap_lbfgsb = res.x
     gap_lbfgsb = gap_lbfgsb.reshape((nx, ny))
 
@@ -117,6 +120,32 @@ def test_dual_obj(s):
     np.testing.assert_allclose(CA_pk, CA_lbfgsb, atol=1e-5)
     np.testing.assert_allclose(gap_pk, gap_lbfgsb, atol=1e-5)
     np.testing.assert_allclose(force_pk, force_lbfgsb, atol=1e-5)
+
+
+@pytest.mark.parametrize("solver", {'ccg-without-restart', 'ccg-with-restart', 'l-bfgs-b'})
+def test_dual_minimize_proxy_nonperiodic(solver):
+    nx, ny = 128, 128
+    sx = sy = 1.
+    R = 10.
+    Es = 50.
+
+    surface = make_sphere(R, (nx, ny), (sx, sy), kind="paraboloid")
+    substrate = Solid.FreeFFTElasticHalfSpace((nx, ny), young=Es,
+                                              physical_sizes=(sx, sy))
+
+    offset = 0.005
+
+    init_gap = np.zeros((nx, ny))
+    disp = np.zeros((2 * nx, 2 * ny))
+    disp[substrate.topography_subdomain_slices] = init_gap + surface.heights() + offset
+    disp[disp < 0] = 0
+    init_force = substrate.evaluate_force(disp)[substrate.topography_subdomain_slices]
+
+    system = Solid.Systems.NonSmoothContactSystem(substrate, surface)
+
+    res = system.dual_minimize_proxy(offset, init_force=init_force,
+                                     solver=solver, logger=Logger('test_log.log'))
+    assert res.success
 
 
 @pytest.mark.parametrize("s", (1., 2.))

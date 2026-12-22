@@ -24,12 +24,11 @@ def test_using_primal_obj():
     offset = 0.005
     lbounds = np.zeros((nx, ny))
     bnds = system._reshape_bounds(lbounds, )
-    init_gap = np.zeros((nx, ny))
-    disp = np.zeros((nx, ny))
-    init_gap = disp - surface.heights() - offset
+    # Gap of the undeformed substrate, projected onto the feasible set
+    init_gap = np.maximum(-surface.heights() - offset, 0)
 
     # ####################POLONSKY-KEER##############################
-    res = CCGWithRestart.constrained_conjugate_gradients(
+    res = CCGWithRestart.constrained_conjugate_gradients_with_restart(
         system.primal_objective(offset, gradient=True),
         system.primal_hessian_product, x0=init_gap, gtol=gtol)
 
@@ -61,10 +60,10 @@ def test_using_primal_obj():
     # ##########TEST MEAN VALUES#######################################
     mean_val = np.mean(lbfgsb_gap)
     # ####################POLONSKY-KEER##############################
-    res = CCGWithRestart.constrained_conjugate_gradients(
+    res = CCGWithRestart.constrained_conjugate_gradients_with_restart(
         system.primal_objective(offset, gradient=True),
         system.primal_hessian_product, init_gap, gtol=gtol,
-        mean_value=mean_val)
+        mean_val=mean_val)
 
     assert res.success
     polonsky_gap_mean_cons = res.x.reshape((nx, ny))
@@ -136,7 +135,7 @@ def test_using_dual_obj():
     gap_bugnicourt = gap_bugnicourt.reshape((nx, ny))
     #
     # # ##################POLONSKY-KEER#####################################
-    res = CCGWithRestart.constrained_conjugate_gradients(
+    res = CCGWithRestart.constrained_conjugate_gradients_with_restart(
         system.dual_objective(offset, gradient=True),
         system.dual_hessian_product, init_pressure, gtol=gtol)
     assert res.success
@@ -161,10 +160,10 @@ def test_using_dual_obj():
     mean_val = np.mean(lbfgsb_force)
     print('mean {}'.format(mean_val))
     # ####################POLONSKY-KEER##############################
-    res = CCGWithRestart.constrained_conjugate_gradients(
+    res = CCGWithRestart.constrained_conjugate_gradients_with_restart(
         system.dual_objective(offset, gradient=True),
         system.dual_hessian_product, init_pressure, gtol=gtol,
-        mean_value=mean_val)
+        mean_val=mean_val)
 
     assert res.success
     polonsky_mean = res.x.reshape((nx, ny))
@@ -198,7 +197,7 @@ def test_dual_obj_nonperiodic():
     offset = 0.005
     # lbounds = np.zeros((2 * nx, 2 * ny))
     #
-    # Inpose contact constraint only where we have topopgraphy, i.e. not in the padding region
+    # Impose contact constraint only where we have topography, i.e. not in the padding region
     # lbounds = np.ma.masked_all(system.substrate.nb_subdomain_grid_pts)
     # lbounds.mask[system.substrate.local_topography_subdomain_slices] = False
     # lbounds[system.substrate.local_topography_subdomain_slices] = 0
@@ -230,7 +229,7 @@ def test_dual_obj_nonperiodic():
     gap_lbfgsb = gap_lbfgsb.reshape((nx, ny))
 
     # ###################BUGNICOURT########################################
-    CCGWithoutRestart.constrained_conjugate_gradients(
+    res = CCGWithoutRestart.constrained_conjugate_gradients(
         system.dual_objective(offset, gradient=True),
         system.dual_hessian_product, init_pressure, mean_val=None, gtol=gtol)
     assert res.success
@@ -264,7 +263,7 @@ def test_dual_obj_nonperiodic():
     #         plt.pause(0.01)
     #         return en, grad
 
-    res = CCGWithRestart.constrained_conjugate_gradients(
+    res = CCGWithRestart.constrained_conjugate_gradients_with_restart(
         system.dual_objective(offset, gradient=True),
         # WRAPOBJ(),
         system.dual_hessian_product,
@@ -292,18 +291,18 @@ def test_dual_obj_nonperiodic():
     mean_val = np.mean(lbfgsb_force)
     print('mean {}'.format(mean_val))
     # ####################POLONSKY-KEER##############################
-    res = CCGWithRestart.constrained_conjugate_gradients(
+    res = CCGWithRestart.constrained_conjugate_gradients_with_restart(
         system.dual_objective(offset, gradient=True),
         system.dual_hessian_product, init_pressure + 0.01, gtol=gtol,
-        mean_value=mean_val)
+        mean_val=mean_val)
 
     assert res.success
     polonsky_mean = res.x.reshape((nx, ny))
 
     # # ####################BUGNICOURT###################################
-    CCGWithoutRestart.constrained_conjugate_gradients(
+    res = CCGWithoutRestart.constrained_conjugate_gradients(
         system.dual_objective(offset, gradient=True),
-        system.dual_hessian_product, init_pressure, mean_val=mean_val,
+        system.dual_hessian_product, init_pressure+0.01, mean_val=mean_val,
         gtol=gtol)
     assert res.success
 

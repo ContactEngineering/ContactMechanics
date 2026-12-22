@@ -93,20 +93,20 @@ Parseval's Theorem is a special case of the power theorem:
 
 
 When the fourier space array contains only half the spectrum, making use of
-hermitian symmetry, extra care has to be taken when performing the sum.
+hermitian symmetry, extra care has to be taken when performing the sum: Each
+wavevector whose hermitian partner was omitted has to be counted twice. See
+`PeriodicFFTElasticHalfSpace.evaluate_scalar_product_k_space`.
 
-# TODO
 
-
-muFFT fourier transform:
-------------------------
+muGrid.FFTEngine fourier transform:
+------------------------------------
 
 `fft` and `ifft` never applies the normalisation factor, meaning that you will need
 to multiply `ifft(fft)` by `1 / np.prod(nb_grid_pts) = fftengine.normalisation`)
 in order to have a roundtrip.
 
-muFFT vs. np.fft:
------------------
+muGrid.FFTEngine vs. np.fft:
+----------------------------
 
 Normalisation:
 ---------------
@@ -119,17 +119,15 @@ Normalisation:
 2D FFT:
 -------
 
-numpy by default transforms the last index first.
-
-muFFT the first
+numpy's `rfft2` keeps half of the spectrum along the *last* axis.
+muGrid's FFTEngine keeps half of the spectrum along the *first* axis, i.e. for
+a real-space array of shape (nx, ny) the Fourier-space array has shape
+(nx // 2 + 1, ny):
 ```
 real_buffer.p = a
 fftengine.fft(real_buffer, fourier_buffer)
-fourier_buffer <--> np.rfft2(a.T).T <--> np.fft.rfft2(a, axes=(1,0))
+fourier_buffer.p <--> np.fft.rfft2(a.T).T <--> np.fft.rfft2(a, axes=(1, 0))
 ```
-# FIXME: @pastewka: I expected the fourier array to be transposed, so there is a
-#                   wrapper swapping the indexes and the array
-#                   is transposed in memory ?
 
 """  # noqa E501
 
@@ -139,7 +137,7 @@ from typing import Tuple
 
 import numpy as np
 import numpy.typing as npt
-from muFFT import FFT
+from muGrid import Communicator, FFTEngine
 from NuMPI.Tools import Reduction
 from SurfaceTopography.Support import doi
 
@@ -177,6 +175,7 @@ class PeriodicFFTElasticHalfSpace(ElasticSubstrate):
         superclass=True,
         fft="serial",
         communicator=None,
+        fftengine=None,
     ):
         """
         Parameters
@@ -201,7 +200,15 @@ class PeriodicFFTElasticHalfSpace(ElasticSubstrate):
         thickness : float, optional
             Thickness of the elastic half-space. If None, this
             models an infinitely deep half-space. Cannot be used in
-            combination with stiffness_q0.
+            combination with stiffness_q0. If a finite thickness is used,
+            this function implements the greens function for an
+            elastic layer of thickness `thickness` on top of a rigid flat as
+            derived in [Carbone and Mangialardi, JMPS (2008)](https://doi.org/10.1016/j.jmps.2007.05.009)
+            (Equation A.30), see also equation A9 in
+            [Carbone, Lorenz, Persson and Wohlers, EJPE (2009)](https://doi.org/10.1140/epje/i2009-10484-8)
+            for a more classical way of writing the Greens function.
+            The elastic layer has youngs modulus `young`
+            and poisson ratio `poisson`.
         poisson : float
             Default 0
              Poisson number. Need only be specified for substrates
@@ -213,12 +220,13 @@ class PeriodicFFTElasticHalfSpace(ElasticSubstrate):
             client software never uses this.
             Only inheriting subclasses use this.
         fft: string
-            Default: 'serial'
-            FFT engine to use. Options are 'fftw', 'fftwmpi', 'pfft' and
-            'p3dfft'. 'serial' and 'mpi' can also be specified, where the
-            choice of the appropriate fft is made by muFFT
+            Deprecated, ignored if fftengine is provided.
         communicator : mpi4py communicator or NuMPI stub communicator
-            MPI communicator object.
+            MPI communicator object. Ignored if fftengine is provided.
+        fftengine : muGrid.FFTEngine, optional
+            External FFT engine instance. If provided, this engine will be
+            used instead of creating a new one internally. The engine's
+            nb_domain_grid_pts must match the half-space's nb_domain_grid_pts.
         """
         super().__init__()
         if not hasattr(nb_grid_pts, "__iter__"):
@@ -265,18 +273,25 @@ class PeriodicFFTElasticHalfSpace(ElasticSubstrate):
         self.stiffness_q0 = stiffness_q0
         self.thickness = thickness
 
-        self.fftengine = FFT(
-            self.nb_domain_grid_pts,
-            engine=fft,
-            communicator=communicator,
-            allow_temporary_buffer=False,
-            allow_destroy_input=True,
-        )
+        if fftengine is not None:
+            # Use external FFT engine
+            self.fftengine = fftengine
+            if tuple(fftengine.nb_domain_grid_pts) != tuple(self.nb_domain_grid_pts):
+                raise self.Error(
+                    f"FFTEngine grid size {tuple(fftengine.nb_domain_grid_pts)} "
+                    f"doesn't match expected {self.nb_domain_grid_pts}"
+                )
+        else:
+            # Create internal FFT engine (muGrid 0.105+ supports 1D, 2D, and 3D)
+            if communicator is not None:
+                mu_comm = Communicator(communicator)
+            else:
+                mu_comm = None
+            self.fftengine = FFTEngine(list(self.nb_domain_grid_pts), mu_comm)
+
         # Allocate buffers and create plan for one degree of freedom
-        self.real_buffer = self.fftengine.register_real_space_field("real-space")
-        self.fourier_buffer = self.fftengine.register_fourier_space_field(
-            "fourier-space"
-        )
+        self.real_buffer = self.fftengine.real_space_field("real-space")
+        self.fourier_buffer = self.fftengine.fourier_space_field("fourier-space")
 
         self.greens_function = None
         self.surface_stiffness = None
@@ -352,7 +367,10 @@ class PeriodicFFTElasticHalfSpace(ElasticSubstrate):
 
         :return:
         """
-        return self.fftengine.subdomain_slices
+        return tuple(
+            slice(s, s + n)
+            for s, n in zip(self.subdomain_locations, self.nb_subdomain_grid_pts)
+        )
 
     @property
     def topography_subdomain_slices(self):
@@ -380,7 +398,7 @@ class PeriodicFFTElasticHalfSpace(ElasticSubstrate):
 
         :return:
         """
-        return self.fftengine.nb_fourier_grid_pts
+        return self.fftengine.nb_fourier_subdomain_grid_pts
 
     @property
     def fourier_locations(self):
@@ -389,7 +407,7 @@ class PeriodicFFTElasticHalfSpace(ElasticSubstrate):
 
         :return:
         """
-        return self.fftengine.fourier_locations
+        return self.fftengine.fourier_subdomain_locations
 
     @property
     def fourier_slices(self):
@@ -398,7 +416,10 @@ class PeriodicFFTElasticHalfSpace(ElasticSubstrate):
 
         :return:
         """
-        return self.fftengine.fourier_slices
+        return tuple(
+            slice(s, s + n)
+            for s, n in zip(self.fourier_locations, self.nb_fourier_grid_pts)
+        )
 
     @property
     def communicator(self):
@@ -548,6 +569,12 @@ class PeriodicFFTElasticHalfSpace(ElasticSubstrate):
 
     def evaluate_disp(self, forces):
         """Computes the displacement due to a given force array
+
+        Sign convention: `forces` are the forces exerted *by* the substrate
+        on its surface nodes (as returned by `evaluate_force`), i.e. they are
+        negative where the substrate is compressed. Displacements are
+        positive into the substrate.
+
         Keyword Arguments:
         forces   -- a numpy array containing point forces (*not* pressures)
         """
@@ -558,15 +585,20 @@ class PeriodicFFTElasticHalfSpace(ElasticSubstrate):
                     "halfspace's nb_grid_pts ({1})"
                 ).format(forces.shape, self.nb_subdomain_grid_pts)
             )
-        self.real_buffer.p = -forces
+        self.real_buffer.p[...] = -forces
         self.fftengine.fft(self.real_buffer, self.fourier_buffer)
-        self.fourier_buffer.p *= self.greens_function
+        self.fourier_buffer.p[...] *= self.greens_function
         self.fftengine.ifft(self.fourier_buffer, self.real_buffer)
         return self.real_buffer.p.real / self.area_per_pt * self.fftengine.normalisation
 
     def evaluate_force(self, disp):
         """Computes the force (*not* pressures) due to a given displacement
         array.
+
+        Sign convention: Displacements are positive into the substrate. The
+        returned forces are the forces exerted *by* the substrate on its
+        surface nodes, -dE/du, i.e. they are negative where the substrate is
+        compressed.
 
         Keyword Arguments:
         disp   -- a numpy array containing point displacements
@@ -578,9 +610,9 @@ class PeriodicFFTElasticHalfSpace(ElasticSubstrate):
                     "this halfspace's nb_grid_pts ({1})"
                 ).format(disp.shape, self.nb_subdomain_grid_pts)
             )
-        self.real_buffer.p = disp
+        self.real_buffer.p[...] = disp
         self.fftengine.fft(self.real_buffer, self.fourier_buffer)
-        self.fourier_buffer.p *= self.surface_stiffness
+        self.fourier_buffer.p[...] *= self.surface_stiffness
         self.fftengine.ifft(self.fourier_buffer, self.real_buffer)
         return (
             -self.real_buffer.p.real * self.area_per_pt * self.fftengine.normalisation
@@ -608,7 +640,7 @@ class PeriodicFFTElasticHalfSpace(ElasticSubstrate):
                     "s nb_grid_pts ({1})"
                 ).format(forces.shape, self.nb_subdomain_grid_pts)
             )  # nopep8
-        self.real_buffer.p = -forces
+        self.real_buffer.p[...] = -forces
         self.fftengine.fft(self.real_buffer, self.fourier_buffer)
         return self.greens_function * self.fourier_buffer.p / self.area_per_pt
 
@@ -626,7 +658,7 @@ class PeriodicFFTElasticHalfSpace(ElasticSubstrate):
                     "halfspace's nb_grid_pts ({1})"
                 ).format(disp.shape, self.nb_subdomain_grid_pts)
             )  # nopep8
-        self.real_buffer.p = disp
+        self.real_buffer.p[...] = disp
         self.fftengine.fft(self.real_buffer, self.fourier_buffer)
         return -self.surface_stiffness * self.fourier_buffer.p * self.area_per_pt
 
@@ -694,38 +726,35 @@ class PeriodicFFTElasticHalfSpace(ElasticSubstrate):
 
         """
 
-        # ka and kb are the output of the 2D rfftn, that means the a
-        # part of the transform is omitted because of the symetry along the
-        # last dimension
+        # ka and kb are the output of muGrid's real-to-complex FFT, which
+        # omits half of the transform along the *first* dimension because of
+        # hermitian symmetry.
         #
-        # That's why the components whose symetrics have been omitted are
-        # weighted with a factor of 2.
+        # That's why the components whose symmetric partners have been omitted
+        # are weighted with a factor of 2.
         #
-        # The first column (indexes [...,0], wavevector 0 along the last
-        # dimension) has no symetric
+        # The first row (indexes [0, ...], wavevector 0 along the first
+        # dimension) has no symmetric partner.
         #
-        # When the number of points in the last dimension is even, the last
-        # column (Nyquist Frequency) has also no symetric.
+        # When the number of points in the first dimension is even, the last
+        # row (Nyquist frequency) has no symmetric partner either.
         #
         # The serial code implementation would look like this
-        # if (self.nb_domain_grid_pts[-1] % 2 == 0)
-        #   return .5*(np.vdot(ka, kb).real +
-        #           # adding the data that has been omitted by rfftn
-        #           np.vdot(ka[..., 1:-1], kb[..., 1:-1]).real
-        #           # because of symetry
-        #           )/self.nb_pts
-        # else :
-        #   return .5 * (np.vdot(ka, kb).real +
-        #                  # adding the data that has been omitted by rfftn
-        #      #           np.vdot(ka[..., 1:], kb[..., 1:]).real
-        #      #           # because of symetry
-        #      #           )/self.nb_pts
+        # if self.nb_domain_grid_pts[0] % 2 == 0:
+        #     return (np.vdot(ka, kb).real +
+        #             # adding the data that has been omitted
+        #             np.vdot(ka[1:-1, ...], kb[1:-1, ...]).real
+        #             ) / self.nb_pts
+        # else:
+        #     return (np.vdot(ka, kb).real +
+        #             # adding the data that has been omitted
+        #             np.vdot(ka[1:, ...], kb[1:, ...]).real
+        #             ) / self.nb_pts
         #
         # Parallelized Version
-        # The inner part of the fourier data should always be symetrized (i.e.
-        # multiplied by 2). When the fourier subdomain contains boundary values
-        # (wavevector 0 (even and odd) and ny//2 (only for odd)) these values
-        # should only be added once
+        # The inner part of the fourier data should always be counted twice.
+        # When the fourier subdomain contains boundary rows (wavevector 0, and
+        # nx//2 for even nx) these rows should only be counted once
 
         if ka.size > 0:
             if self.fourier_locations[0] == 0:
@@ -830,7 +859,7 @@ class PeriodicFFTElasticHalfSpace(ElasticSubstrate):
             # kforce = self.evaluate_k_force(disp)
             # TODO: OPTIMISATION: here kdisp is computed twice, because it's
             #  needed in kforce
-            self.real_buffer.p = disp
+            self.real_buffer.p[...] = disp
             self.fftengine.fft(self.real_buffer, self.fourier_buffer)
             dispk = self.fourier_buffer.p
             kforce = self.evaluate_k_force_k(dispk)
@@ -893,6 +922,7 @@ class FreeFFTElasticHalfSpace(PeriodicFFTElasticHalfSpace):
         fft="serial",
         communicator=None,
         check_boundaries=False,
+        fftengine=None,
     ):
         """
         Parameters
@@ -912,11 +942,14 @@ class FreeFFTElasticHalfSpace(PeriodicFFTElasticHalfSpace):
             the tuple has less entries than dimensions, the last value in
             repeated.
         communicator : mpi4py communicator NuMPI stub communicator
-            MPI communicator object.
+            MPI communicator object. Ignored if fftengine is provided.
         check_boundaries: bool
             if set to true, the function check will test that the pressures are
             zero at the boundary of the topography-domain.
             `check()` is called systematically at the end of system.minimize_proxy
+        fftengine : muGrid.FFTEngine, optional
+            External FFT engine instance. If provided, this engine will be
+            used instead of creating a new one internally.
         """
         # do not use isinstance since it returns True for any class that inherits
         if type(self) is FreeFFTElasticHalfSpace:
@@ -929,6 +962,7 @@ class FreeFFTElasticHalfSpace(PeriodicFFTElasticHalfSpace):
             superclass=False,
             fft=fft,
             communicator=communicator,
+            fftengine=fftengine,
         )
         self.greens_function = self._compute_greens_function()
         self.surface_stiffness = self._compute_surface_stiffness()
@@ -1032,7 +1066,7 @@ class FreeFFTElasticHalfSpace(PeriodicFFTElasticHalfSpace):
                 * self._steps[1]
             )
             y_s.shape = (1, -1)
-            self.real_buffer.p = (
+            self.real_buffer.p[...] = (
                 1
                 / (np.pi * self.young)
                 * (
@@ -1117,8 +1151,9 @@ class FreeFFTElasticHalfSpace(PeriodicFFTElasticHalfSpace):
         forces : ndarray
             Array of point forces (*not* pressures).
             If running in MPI this should be only the forces in the Subdomain.
-            If running in serial one can give the force array with or without the
-            padded region.
+            If running in serial, the force array can be given with (it's shape is then `nb_subdomain_grid_pts`),
+            or without (the shape is `topography_nb_subdomain_grid_pts`) the padding region.
+
         bIncludePadding : bool
             if True, the returned displacement array includes the padded
             region, else only the unpadded region is returned.
@@ -1132,18 +1167,13 @@ class FreeFFTElasticHalfSpace(PeriodicFFTElasticHalfSpace):
         # given forces match the (padded) subdomain grid points
         if forces.shape == self.nb_subdomain_grid_pts:
             return super().evaluate_disp(forces)
-
         elif forces.shape == self.topography_nb_subdomain_grid_pts:  # The forces are unpadded
             padded_forces = np.zeros(self.nb_subdomain_grid_pts)
             padded_forces[self.local_topography_subdomain_slices] = forces
-
             if bIncludePadding:
                 return super().evaluate_disp(padded_forces)
             else:
-                return super().evaluate_disp(padded_forces)[
-                    self.local_topography_subdomain_slices
-                ]
-
+                return super().evaluate_disp(padded_forces)[self.local_topography_subdomain_slices]
         elif self.nb_subdomain_grid_pts == self.nb_domain_grid_pts:  # Means that we are running in serial
             if forces.shape == self.nb_grid_pts:  # The forces provided are not padded
                 # Automatically pad forces if force array is half of subdomain
@@ -1151,10 +1181,15 @@ class FreeFFTElasticHalfSpace(PeriodicFFTElasticHalfSpace):
                 padded_forces = np.zeros(self.nb_domain_grid_pts)
                 s = [slice(0, forces.shape[i]) for i in range(len(forces.shape))]
                 padded_forces[s] = forces
-                return super().evaluate_disp(padded_forces)[s]
+                if bIncludePadding:
+                    return super().evaluate_disp(padded_forces)
+                else:
+                    return super().evaluate_disp(padded_forces)[self.local_topography_subdomain_slices]
+        # no match with computational or geometric grid points
         else:
             raise self.Error(
-                "forces should be of subdomain nb_grid_pts when " "using MPI"
+                "forces should be of shape subdomain nb_grid_pts or "
+                "topography_nb_subdomain_grid_pts when using MPI"
             )
 
         raise self.Error(
@@ -1272,6 +1307,7 @@ class SemiPeriodicFFTElasticHalfSpace(FreeFFTElasticHalfSpace):
             fft: str = "serial",
             communicator=None,
             check_boundaries: bool = False,
+            fftengine=None,
     ) -> None:
         """
         Parameters
@@ -1292,18 +1328,22 @@ class SemiPeriodicFFTElasticHalfSpace(FreeFFTElasticHalfSpace):
             repeated.
         periodicity : tuple(bool, bool)
             Specify (x,y) periodicity for dim=2. 'True' assumes periodicity in the
-            corresponding direction. (False, False) obtains result similar to
-            FreeFFTElasticHalfSpace. Defaults to (False, True): non-periodic in x-
-            and periodic in y-direction.
+            corresponding direction. (False, False) obtains result equal to
+            FreeFFTElasticHalfSpace. (True, True) obtains results similar to
+            PeriodicFFTElasticHalfSpace (but rigid displacement may differ).
+            Defaults to (False, True): non-periodic in x- and periodic in y-direction.
         n_images : int
             Number of images (each in +/- direction) that are taken into account
             for the numeric periodization. Defaults to 10.
         communicator : mpi4py communicator NuMPI stub communicator
-            MPI communicator object.
+            MPI communicator object. Ignored if fftengine is provided.
         check_boundaries: bool
             if set to true, the function check will test that the pressures are
             zero at the boundary of the topography-domain.
             `check()` is called systematically at the end of system.minimize_proxy
+        fftengine : muGrid.FFTEngine, optional
+            External FFT engine instance. If provided, this engine will be
+            used instead of creating a new one internally.
         """
 
         # extend domain in non-periodic direction(s)
@@ -1326,7 +1366,8 @@ class SemiPeriodicFFTElasticHalfSpace(FreeFFTElasticHalfSpace):
             physical_sizes,
             fft=fft,
             communicator=communicator,
-            check_boundaries=check_boundaries
+            check_boundaries=check_boundaries,
+            fftengine=fftengine,
         )
 
     def _compute_greens_function(self) -> NDArray:
@@ -1356,7 +1397,7 @@ class SemiPeriodicFFTElasticHalfSpace(FreeFFTElasticHalfSpace):
 
         # FFT
         self.G_real = np.copy(p_real)
-        self.real_buffer.p = p_real
+        self.real_buffer.p[...] = p_real
         self.fftengine.fft(self.real_buffer, self.fourier_buffer)
 
         return self.fourier_buffer.p.copy()
@@ -1532,18 +1573,8 @@ class SemiPeriodicFFTElasticHalfSpace(FreeFFTElasticHalfSpace):
         G_real_ordered : ndarray of shape (M, N)
             Green's function in real space with G(0,0) at the array center
         """
-        self.nx, self.ny = self.nb_grid_pts
-
-        if self.periodicity[0]:
-            nx = self.nx
-        else:
-            nx = self.nx * 2 - 1
+        nx, ny = self.nb_domain_grid_pts
         m = np.round(np.fft.fftfreq(nx) * nx).astype(int)
-
-        if self.periodicity[1]:
-            ny = self.ny
-        else:
-            ny = self.ny * 2 - 1
         n = np.round(np.fft.fftfreq(ny) * ny).astype(int)
 
         # Inverting the custom frequency ordering

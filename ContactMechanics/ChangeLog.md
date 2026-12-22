@@ -1,5 +1,70 @@
+<!--
+Style for this changelog (keep to it so entries stay uniform):
+
+- Newest version first. Heading `vX.Y.Z (DDMonYY)`, underlined with dashes.
+  A version not yet released is headed `vX.Y.Z (not yet released)`.
+- One bullet per user-visible change, at most two lines (about 200
+  characters). Say what changed for the user and, if useful, why or by how
+  much. Omit internals: no function, class, file or variable names, no
+  environment variables, no commit or PR references.
+- Start every bullet with one of: `ENH:` (new feature), `BUG:` (fix),
+  `API:` (interface change), `PERF:` (speed or memory), `MAINT:`, `TST:`,
+  `DOC:`, `BUILD:`, `CI:`.
+- Small related fixes may share one bullet. No trailing period on bullets.
+-->
+
 Change log for ContactMechanics
 ===============================
+
+v1.9.0 (not yet released)
+-------------------------
+- MAINT: Require numpy 2.2.5 or later (older versions break the FFT engine),
+  scipy 1.13 or later and a recent DiscoverVersion
+- CI: Test Python 3.15 and the oldest supported versions of all dependencies
+- BUG: Primal and dual solvers reported wrong forces and gaps after
+  converging; the state is now computed from the solution
+- BUG: Default tolerances of the primal and dual solvers scale with the
+  problem instead of depending on the system of units
+- BUG: Primal and dual solvers no longer crash without an initial guess; the
+  dual energy is correct in parallel runs
+- ENH: Primal solver supports nonperiodic substrates and logging
+- BUG: Sign and grid of the substrate force no longer depend on the solver
+  that computed the state
+- API: The normal force is positive for compressive contact, also after
+  evaluating the elastic energy
+- DOC: Sign conventions of forces and the results of the solvers
+- DOC: Example notebooks are part of the documentation; the documentation
+  shows the parameters of constructors
+- DOC: Self-contained examples for the size of contact patches and the
+  contact area as a function of load
+
+v1.8.3 (28Jul26)
+----------------
+- MAINT: Bump required muGrid version to >=1.0
+
+v1.8.2 (25Jul26)
+----------------
+- MAINT: fix compatibility with NuMPI 0.12 API
+- MAINT: remove pytest-flake8 optional dependency
+
+
+v1.8.1 (19Mar26)
+----------------
+- MAINT: fix compatibility with Pandas 3 
+
+v1.8.0 (14Jan26)
+----------------
+
+- MAINT: Updated examples to current API
+- MAINT: Formatting with black
+- CI: Update actions/checkout to v5 and actions/setup-python to v6
+
+v1.7.0 (29Oct25)
+-----------------
+
+- ENH: semiperiodic elastic halfspace
+- ENH: Dual proxy works in parallel 
+- ENH: dual minimize proxy for now also works on nonperiodic substrates (i.e. with padding)
 
 v1.6.1 (13May25)
 ----------------

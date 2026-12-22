@@ -16,24 +16,23 @@ classifiers = [
     "Development Status :: 5 - Production/Stable",
     "Programming Language :: Python"
 ]
-requires-python = ">=3.9.0"
+requires-python = ">=3.10.0"
 dynamic = [ "version" ]
 dependencies = [
-    "DiscoverVersion",
-    "numpy",
-    "scipy>=1.9.0",
-    "NuMPI>=0.5.0",
-    "muFFT>=0.93.1",
-    "SurfaceTopography>=1.17.1"
+    "DiscoverVersion>=0.1.8",
+    "numpy>=2.2.5",
+    "scipy>=1.13.0",
+    "NuMPI>=0.12.0",
+    "muGrid>=1.0",
+    "SurfaceTopography>=1.20.0"
 ]
 
 [project.optional-dependencies]
 test = [
-    "flake8<8",
-    "pytest",
-    "pytest-cov",
-    "pytest-flake8",
-    "runtests"
+    "flake8>=7.0.0",
+    "pytest>=8.0.0",
+    "pytest-cov>=5.0.0",
+    "runtests>=0.0.28"
 ]
 docs = [
     "sphinx",
@@ -52,7 +51,7 @@ ce_hard_wall = "ContactMechanics.CommandLineInterface.HardWall:main"
 
 [tool.black]
 line-length = 88
-target-version = ["py39", "py310", "py311", "py312"]
+target-version = ["py310", "py311", "py312", "py313", "py314"]
 
 [tool.isort]
 profile = "black"
