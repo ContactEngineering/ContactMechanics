@@ -1,0 +1,48 @@
+name: Changelog
+
+# Changelog entries live in changelog.d/ as one file per change until a release
+# turns them into ContactMechanics/ChangeLog.md with towncrier (see changelog.d/README.md).
+# Editing ContactMechanics/ChangeLog.md in every PR made any two open PRs conflict there.
+#
+# A PR must add a fragment and must not edit ContactMechanics/ChangeLog.md, unless it is a
+# release: one that edits ContactMechanics/ChangeLog.md and deletes fragments, which is what
+# `towncrier build` does. The `no-changelog` label lifts both rules (for a PR
+# with nothing anyone would notice, or one that corrects an old entry), but
+# never the check of the fragments a PR adds or changes. The rules live in
+# .github/check_changelog_fragments.py, the repository's style in
+# pyproject.toml.
+#
+# This file and the script are the same in every repository that keeps its
+# changelog this way. A separate workflow, so that adding or removing the
+# label re-runs only this.
+
+on:
+  pull_request:
+    branches: [master]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Changelog fragment
+    runs-on: ubuntu-latest
+
+    steps:
+      # A PR event checks out the merge of the PR into its base, whose first
+      # parent is the base's tip, so HEAD^1..HEAD is exactly what the PR
+      # changes.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      - name: Check the changelog fragments
+        env:
+          NO_CHANGELOG: ${{ contains(github.event.pull_request.labels.*.name, 'no-changelog') && '--no-changelog' || '' }}
+        run: python .github/check_changelog_fragments.py --pr HEAD^1 HEAD $NO_CHANGELOG
