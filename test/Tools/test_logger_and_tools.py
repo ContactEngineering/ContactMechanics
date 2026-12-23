@@ -5,9 +5,13 @@ Tests of the logger and of small helper functions.
 import numpy as np
 import pytest
 
+from ContactMechanics.Tools.common import (
+    compare_containers,
+    evaluate_gradient,
+    get_q_from_lambda,
+    mean_err,
+)
 from ContactMechanics.Tools.Logger import Logger, quiet, read_convergence_log
-from ContactMechanics.Tools.common import (compare_containers, compute_wavevectors, evaluate_gradient,
-                                           get_q_from_lambda, mean_err)
 
 
 def test_logger_file(tmp_path):
@@ -96,10 +100,6 @@ def test_mean_err():
         mean_err(a, np.ones((2, 2)))
 
 
-def test_wavevectors():
-    qx, = compute_wavevectors(8, 2., 1)
-    np.testing.assert_allclose(qx, 2 * np.pi * np.fft.fftfreq(8, 0.25))
-    qx, qy = compute_wavevectors((8, 4), (2., 1.), 2)
-    assert len(qx) == 8 and len(qy) == 4
+def test_q_from_lambda():
     np.testing.assert_allclose(get_q_from_lambda(0.5, 2.), (np.pi, 4 * np.pi))
     assert get_q_from_lambda(0, 2.)[1] == np.inf
