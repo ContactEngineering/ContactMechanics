@@ -154,7 +154,7 @@ _LOVE_FAR_FIELD_RADIUS = 400
 
 # Number of grid points for which a real-space Green's function is evaluated
 # at a time
-_nb_block_pts = 2 ** 18
+_nb_block_pts = 2 ** 16
 
 
 def _love_kernel(x, y, a, b):
