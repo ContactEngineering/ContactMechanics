@@ -153,6 +153,30 @@ def constrained_conjugate_gradients(substrate, topography, hardness=None,
         offset: offset i rigid surface, results from the optimization processes
            when the external_force is constrained
         success: whether the tolerances were reached
+
+    Notes
+    -----
+    Each iteration (1) determines the contact area from the sign of the
+    forces, (2) computes the gap and, at given external force, the offset as
+    the mean gap in the contact area, (3) updates the search direction, which
+    is the gap in the contact area plus, in a conjugate-gradient step, a
+    multiple of the previous direction, (4) computes the elastic displacement
+    of the search direction and from it the step length, (5) updates the
+    forces, sets tensile forces to zero and rescales them to the external
+    force, (6) applies a force to points that penetrate without carrying
+    force, which resets the iteration to steepest descent, and (7) computes
+    the displacements of the new forces. For plastic calculations, forces are
+    limited by the hardness; if (almost) all of the contact flows, the forces
+    are mixed with the hardness of the penetrating points instead.
+
+    The displacements, forces, search direction and gap are stored on the
+    (local) grid of the topography and updated in place, with one more array
+    as scratch space. Nonperiodic substrates pad this grid to twice its size
+    in each direction. Forces vanish in the padding region; the substrate
+    pads them in the buffer of its Fourier transform and returns the
+    displacements on the topography. Displacements in the padding region
+    are computed once, for `result.x`. Convergence of the displacements is
+    judged on the topography.
     """
 
     @doi('10.1016/j.triboint.2005.11.008',  # Almqvist et al.
