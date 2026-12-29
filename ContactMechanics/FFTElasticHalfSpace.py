@@ -152,6 +152,11 @@ NDArray = npt.NDArray[np.floating]
 _LOVE_FAR_FIELD_RADIUS = 400
 
 
+# Number of grid points for which a real-space Green's function is evaluated
+# at a time
+_nb_block_pts = 2 ** 18
+
+
 def _love_kernel(x, y, a, b):
     """
     Surface displacement at (x, y) due to a uniform pressure p acting on the
@@ -347,14 +352,13 @@ class PeriodicFFTElasticHalfSpace(ElasticSubstrate):
         self.fourier_buffer = self.fftengine.fourier_space_field("fourier-space")
 
         self.greens_function = None
-        self.surface_stiffness = None
+        self._surface_stiffness = None
 
         self._communicator = communicator
         self.pnp = Reduction(communicator)
 
         if superclass:
             self.greens_function = self._compute_greens_function()
-            self.surface_stiffness = self._compute_surface_stiffness()
 
     @property
     def nb_domain_grid_pts(
@@ -608,7 +612,41 @@ class PeriodicFFTElasticHalfSpace(ElasticSubstrate):
         )
         return surface_stiffness
 
-    def evaluate_disp(self, forces):
+    @property
+    def surface_stiffness(self):
+        """
+        Inverse of the Green's function in Fourier space. It is computed when
+        it is first needed, since only the Fourier-space functions use it.
+        """
+        if self._surface_stiffness is None and self.greens_function is not None:
+            self._surface_stiffness = self._compute_surface_stiffness()
+        return self._surface_stiffness
+
+    @surface_stiffness.setter
+    def surface_stiffness(self, surface_stiffness):
+        self._surface_stiffness = surface_stiffness
+
+    def _displacements_from_buffer(self, region=Ellipsis, out=None):
+        """
+        Displacements due to the negative forces that are stored in the
+        real-space buffer.
+
+        Parameters
+        ----------
+        region : tuple of slices, optional
+            Part of the (local) grid for which displacements are returned.
+            (Default: all of it)
+        out : np.ndarray, optional
+            Array that receives the displacements. (Default: a new array)
+        """
+        self.fftengine.fft(self.real_buffer, self.fourier_buffer)
+        self.fourier_buffer.p[...] *= self.greens_function
+        self.fftengine.ifft(self.fourier_buffer, self.real_buffer)
+        out = np.divide(self.real_buffer.p[region], self.area_per_pt, out=out)
+        out *= self.fftengine.normalisation
+        return out
+
+    def evaluate_disp(self, forces, out=None):
         """Computes the displacement due to a given force array
 
         Sign convention: `forces` are the forces exerted *by* the substrate
@@ -618,6 +656,8 @@ class PeriodicFFTElasticHalfSpace(ElasticSubstrate):
 
         Keyword Arguments:
         forces   -- a numpy array containing point forces (*not* pressures)
+        out      -- array that receives the displacements; `forces` itself is
+                    allowed (default: a new array)
         """
         if forces.shape != self.nb_subdomain_grid_pts:
             raise self.Error(
@@ -626,11 +666,8 @@ class PeriodicFFTElasticHalfSpace(ElasticSubstrate):
                     "halfspace's nb_grid_pts ({1})"
                 ).format(forces.shape, self.nb_subdomain_grid_pts)
             )
-        self.real_buffer.p[...] = -forces
-        self.fftengine.fft(self.real_buffer, self.fourier_buffer)
-        self.fourier_buffer.p[...] *= self.greens_function
-        self.fftengine.ifft(self.fourier_buffer, self.real_buffer)
-        return self.real_buffer.p.real / self.area_per_pt * self.fftengine.normalisation
+        np.negative(forces, out=self.real_buffer.p[...])
+        return self._displacements_from_buffer(out=out)
 
     def evaluate_force(self, disp):
         """Computes the force (*not* pressures) due to a given displacement
@@ -653,11 +690,18 @@ class PeriodicFFTElasticHalfSpace(ElasticSubstrate):
             )
         self.real_buffer.p[...] = disp
         self.fftengine.fft(self.real_buffer, self.fourier_buffer)
-        self.fourier_buffer.p[...] *= self.surface_stiffness
+        if self._surface_stiffness is None:
+            # Divide by the Green's function, rather than storing its inverse
+            fourier_coefficients = self.fourier_buffer.p[...]
+            nonzero = self.greens_function != 0
+            np.divide(fourier_coefficients, self.greens_function, out=fourier_coefficients, where=nonzero)
+            fourier_coefficients[np.logical_not(nonzero, out=nonzero)] = 0
+        else:
+            self.fourier_buffer.p[...] *= self._surface_stiffness
         self.fftengine.ifft(self.fourier_buffer, self.real_buffer)
-        return (
-            -self.real_buffer.p.real * self.area_per_pt * self.fftengine.normalisation
-        )
+        forces = np.multiply(self.real_buffer.p, -self.area_per_pt)
+        forces *= self.fftengine.normalisation
+        return forces
 
     def evaluate_k_disp(self, forces):
         """Computes the K-space displacement due to a given force array
@@ -1017,7 +1061,6 @@ class FreeFFTElasticHalfSpace(PeriodicFFTElasticHalfSpace):
             fftengine=fftengine,
         )
         self.greens_function = self._compute_greens_function()
-        self.surface_stiffness = self._compute_surface_stiffness()
         self._check_boundaries = check_boundaries
 
     def spawn_child(self, nb_grid_pts):
@@ -1134,11 +1177,17 @@ class FreeFFTElasticHalfSpace(PeriodicFFTElasticHalfSpace):
         """Compute the weights w relating fft(displacement) to fft(pressure):
         fft(u) = w*fft(p), Johnson, p. 54, and Hockney, p. 178
         """
-        self.real_buffer.p[...] = self._real_space_greens_function(*self._grid_coordinates())
+        x, y = self._grid_coordinates()
+        greens_function = self.real_buffer.p[...]
+        # Block by block, as evaluating the Green's function needs several
+        # temporary arrays
+        nb_rows = max(1, _nb_block_pts // max(1, y.size))
+        for row in range(0, len(x), nb_rows):
+            greens_function[row:row + nb_rows] = self._real_space_greens_function(x[row:row + nb_rows], y)
         self.fftengine.fft(self.real_buffer, self.fourier_buffer)
         return self.fourier_buffer.p.copy()
 
-    def evaluate_disp(self, forces, bIncludePadding=False):
+    def evaluate_disp(self, forces, bIncludePadding=False, out=None):
         """Computes the displacement due to a given force array
 
         Parameters
@@ -1154,6 +1203,10 @@ class FreeFFTElasticHalfSpace(PeriodicFFTElasticHalfSpace):
             region, else only the unpadded region is returned.
             Defaults to False.
 
+        out : ndarray, optional
+            Array that receives the displacements; `forces` itself is allowed
+            if it has the shape of the result. (Default: a new array)
+
         Returns
         -------
         displacement : ndarray
@@ -1161,48 +1214,28 @@ class FreeFFTElasticHalfSpace(PeriodicFFTElasticHalfSpace):
         """
         # given forces match the (padded) subdomain grid points
         if forces.shape == self.nb_subdomain_grid_pts:
-            return super().evaluate_disp(forces)
-        elif forces.shape == self.topography_nb_subdomain_grid_pts:  # The forces are unpadded
-            padded_forces = np.zeros(self.nb_subdomain_grid_pts)
-            padded_forces[self.local_topography_subdomain_slices] = forces
-            if bIncludePadding:
-                return super().evaluate_disp(padded_forces)
-            else:
-                return super().evaluate_disp(padded_forces)[self.local_topography_subdomain_slices]
-        elif self.nb_subdomain_grid_pts == self.nb_domain_grid_pts:  # Means that we are running in serial
-            if forces.shape == self.nb_grid_pts:  # The forces provided are not padded
-                # Automatically pad forces if force array is half of subdomain
-                # nb_grid_pts
-                padded_forces = np.zeros(self.nb_domain_grid_pts)
-                s = [slice(0, forces.shape[i]) for i in range(len(forces.shape))]
-                padded_forces[s] = forces
-                if bIncludePadding:
-                    return super().evaluate_disp(padded_forces)
-                else:
-                    return super().evaluate_disp(padded_forces)[self.local_topography_subdomain_slices]
-        # no match with computational or geometric grid points
-        else:
+            return super().evaluate_disp(forces, out=out)
+        if forces.shape != self.topography_nb_subdomain_grid_pts:
+            if self.nb_subdomain_grid_pts != self.nb_domain_grid_pts:
+                raise self.Error(
+                    "forces should be of shape subdomain nb_grid_pts or "
+                    "topography_nb_subdomain_grid_pts when using MPI"
+                )
             raise self.Error(
-                "forces should be of shape subdomain nb_grid_pts or "
-                "topography_nb_subdomain_grid_pts when using MPI"
+                "force array has a different shape ({0}) "
+                "than the subdomain nb_grid_pts ({1}), this "
+                "halfspace's nb_grid_pts ({2}) or "
+                "half of it.".format(
+                    forces.shape, self.nb_subdomain_grid_pts, self.nb_domain_grid_pts
+                )
             )
-
-        raise self.Error(
-            "force array has a different shape ({0}) "
-            "than the subdomain nb_grid_pts ({1}), this "
-            "halfspace's nb_grid_pts ({2}) or "
-            "half of it.".format(
-                forces.shape, self.nb_subdomain_grid_pts, self.nb_domain_grid_pts
-            )
-        )
-
-        # possible implementation in parallel with adding gather
-        # padded_forces = np.zeros(self.nb_domain_grid_pts)
-        # s = [slice(0, max(0, min(self.nb_grid_pts[i] -
-        # self.subdomain_locations[i], self.nb_subdomain_grid_pts[i])))
-        #     for i in range(self.dim)]
-        # padded_forces[s] = forces
-        # return super().evaluate_disp(padded_forces)[s]
+        # The forces are unpadded: They are padded with zeros in the buffer of
+        # the Fourier transform
+        topography_slices = self.local_topography_subdomain_slices
+        padded_forces = self.real_buffer.p[...]
+        padded_forces[...] = 0
+        np.negative(forces, out=padded_forces[topography_slices])
+        return self._displacements_from_buffer(Ellipsis if bIncludePadding else topography_slices, out=out)
 
     class FreeBoundaryError(Exception):
         """
@@ -1465,7 +1498,7 @@ class SemiPeriodicFFTElasticHalfSpace(FreeFFTElasticHalfSpace):
         self.fftengine.fft(self.real_buffer, self.fourier_buffer)
         return self.fourier_buffer.p.copy()
 
-    def evaluate_disp(self, forces, bIncludePadding=False) -> NDArray:
+    def evaluate_disp(self, forces, bIncludePadding=False, out=None) -> NDArray:
         """Computes the displacement due to a given force array
 
         Parameters
@@ -1479,13 +1512,15 @@ class SemiPeriodicFFTElasticHalfSpace(FreeFFTElasticHalfSpace):
             if True, the returned displacement array includes the padded
             region, else only the unpadded region is returned.
             Defaults to False.
+        out : ndarray, optional
+            Array that receives the displacements. (Default: a new array)
 
         Returns
         -------
         disp : ndarray
             A numpy array containing point displacements.
         """
-        return super().evaluate_disp(forces, bIncludePadding)
+        return super().evaluate_disp(forces, bIncludePadding, out=out)
 
     def evaluate_force(self, disp) -> NDArray:
         """Computes the force (*not* pressures) due to a given displacement
