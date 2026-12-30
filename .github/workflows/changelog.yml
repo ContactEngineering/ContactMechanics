@@ -1,11 +1,11 @@
 name: Changelog
 
 # Changelog entries live in changelog.d/ as one file per change until a release
-# turns them into ContactMechanics/ChangeLog.md with towncrier (see changelog.d/README.md).
-# Editing ContactMechanics/ChangeLog.md in every PR made any two open PRs conflict there.
+# turns them into CHANGELOG.md with towncrier (see changelog.d/README.md).
+# Editing CHANGELOG.md in every PR made any two open PRs conflict there.
 #
-# A PR must add a fragment and must not edit ContactMechanics/ChangeLog.md, unless it is a
-# release: one that edits ContactMechanics/ChangeLog.md and deletes fragments, which is what
+# A PR must add a fragment and must not edit CHANGELOG.md, unless it is a
+# release: one that edits CHANGELOG.md and deletes fragments, which is what
 # `towncrier build` does. The `no-changelog` label lifts both rules (for a PR
 # with nothing anyone would notice, or one that corrects an old entry), but
 # never the check of the fragments a PR adds or changes. The rules live in

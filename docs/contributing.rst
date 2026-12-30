@@ -61,7 +61,7 @@ Changelog
 =========
 
 Every pull request adds its changelog entry as a file of its own in the folder `changelog.d`, named `<name>.<type>.md`
-where the type is the shortcut in lowercase, e.g. `my-branch.bug.md`. Do not edit `ContactMechanics/ChangeLog.md`;
+where the type is the shortcut in lowercase, e.g. `my-branch.bug.md`. Do not edit `CHANGELOG.md`;
 towncrier builds it from these files at the next release. `changelog.d/README.md` describes the style and the release
 steps. Pull requests without user-visible changes take the `no-changelog` label.
 
