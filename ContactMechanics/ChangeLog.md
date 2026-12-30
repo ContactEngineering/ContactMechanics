@@ -18,6 +18,77 @@ Change log for ContactMechanics
 
 <!-- towncrier release notes start -->
 
+v1.9.0 (30Dec26)
+----------------
+
+- API: Removed unused substrate base classes and FFT helpers
+- API: Default force tolerance scales with modulus and grid; Polonsky-Keer warns when it
+  does not converge
+- API: Nonperiodic substrates warn when the contact reaches the boundary
+- API: Contact calculations iterate until convergence by default; this is slower but avoids
+  unconverged steps near full contact
+- API: Polonsky & Keer solver measures the change of the displacements between iterations on
+  the topography only, not in the padding region
+- API: The normal force is positive for compressive contact, also after evaluating the
+  elastic energy
+- ENH: Nonperiodic substrates accept a Poisson ratio
+- ENH: Command line tool uses the same load steps as the pipeline, can set the number of
+  steps and reports convergence
+- ENH: Polonsky-Keer accepts a hardness that varies in space; plastic deformation only
+  occurs where the material flows
+- ENH: Primal solver supports nonperiodic substrates and logging
+- BUG: Green's function of nonperiodic substrates is accurate to 1e-10 on large grids
+  (previously 1e-4)
+- BUG: Periodic substrates no longer crash in 1D with a vanishing stiffness of the uniform
+  mode or for incompressible layers
+- BUG: Anisotropic Green's function works for all crystal orientations, the isotropic one
+  for small wavevectors
+- BUG: Semi-periodic substrates converge with the number of periodic images and work in
+  parallel runs
+- BUG: Polonsky-Keer could stall near full contact and return a wrong contact area; on 81
+  test problems it now always converges
+- BUG: Automatic load steps work for topographies with nonzero mean height
+- BUG: Reading NetCDF output works without the netCDF4 package
+- BUG: Command line tool: displacement mode works, contact maps include plastic points and
+  plastic deformation is reset between steps
+- BUG: Polonsky-Keer no longer crashes or stalls for flat punches
+- BUG: Cone reference solution: correct contact area, displacements independent of the
+  sampling points
+- BUG: Hertz reference stresses are accurate close to the center and the surface
+- BUG: Greenwood-Tripp reference solution converges to the requested tolerance
+- BUG: NetCDF output: global attributes and files of the AMBER convention can be read with
+  both backends; rigid surfaces of different size work
+- BUG: Loggers without output file no longer keep all output in memory
+- BUG: Inverse of the profile function of the Greenwood-Tripp solution failed for
+  intermediate values
+- BUG: Contact systems can be created from a file without specifying the physical sizes
+- BUG: Checking whether a contact system supports a topography failed
+- BUG: Default tolerances of the primal and dual solvers scale with the problem instead of
+  depending on the system of units
+- BUG: Primal and dual solvers reported wrong forces and gaps after converging; the state is
+  now computed from the solution
+- BUG: Sign and grid of the substrate force no longer depend on the solver that computed the
+  state
+- BUG: Primal and dual solvers no longer crash without an initial guess; the dual energy is
+  correct in parallel runs
+- PERF: Polonsky & Keer solver and nonperiodic substrates need about half the memory;
+  `evaluate_disp` takes an `out` array
+- MAINT: Changelog entries are fragments in changelog.d/, which a release turns into the
+  changelog with towncrier, so open pull requests no longer conflict there
+- MAINT: Python 3.11 or later is required
+- MAINT: Require numpy 2.2.5 or later (older versions break the FFT engine), scipy 1.13 or
+  later and a recent DiscoverVersion
+- DOC: The contact area returned by the pipeline is the fractional area
+- DOC: Example notebooks are part of the documentation; the documentation shows the
+  parameters of constructors
+- DOC: Self-contained examples for the size of contact patches and the contact area as a
+  function of load
+- DOC: Sign conventions of forces and the results of the solvers
+- CI: The online documentation is updated again when changes are merged
+- CI: Tests must cover at least 90% of the code
+- CI: Test Python 3.15 and the oldest supported versions of all dependencies
+- CI: New commits are checked for passwords, keys and tokens
+
 v1.8.3 (28Jul26)
 ----------------
 - MAINT: Bump required muGrid version to >=1.0
