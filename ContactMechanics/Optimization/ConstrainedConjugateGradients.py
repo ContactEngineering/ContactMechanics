@@ -216,7 +216,9 @@ def constrained_conjugate_gradients(substrate, topography, hardness=None,
     comp_slice = tuple(slice(0, max(0, min(substrate.nb_grid_pts[i] - substrate.subdomain_locations[i],
                                            substrate.nb_subdomain_grid_pts[i])))
                        for i in range(substrate.dim))
-    is_padded = tuple(substrate.nb_subdomain_grid_pts) != nb_pts
+    # Decided from the global grids: all MPI processes must take the same
+    # branch because the elastic response is evaluated collectively
+    is_padded = tuple(substrate.nb_domain_grid_pts) != tuple(topography.nb_grid_pts)
 
     # Points with undefined heights carry no force; `valid` is None if all
     # heights are defined
@@ -393,6 +395,7 @@ def constrained_conjugate_gradients(substrate, topography, hardness=None,
         # this is required to reproduce the force from evaluate_force
         if is_padded:
             result.x = substrate.evaluate_disp(f_r, bIncludePadding=True)
+            result.nfev += 1
         else:
             result.x = u_r
         # Return the force on the topography grid because the force outside
