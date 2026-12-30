@@ -69,7 +69,8 @@ That writes the `v1.9.0 (DDMonYY)` section at the top of `CHANGELOG.md` and
 `git rm`s the fragments. Commit, open the release PR, and tag the merge commit
 `1.9.0`: the package takes its version from the tag.
 
-Pushing the tag publishes the package on PyPI and creates the
+Pushing the tag publishes the package on PyPI (`.github/workflows/publish.yml`, as
+the trusted publisher with the environment `pypi`) and creates the
 [release page](../../../releases) on GitHub, titled `v1.9.0`, with that section as
 its notes (the `Release` workflow, `.github/workflows/release.yml`, and
 `.github/release_notes.py`). The workflow fails if `CHANGELOG.md` at the tag has no
