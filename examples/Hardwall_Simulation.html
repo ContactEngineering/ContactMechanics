@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simulation of Hard-wall contacts with constrained conjugate gradient &mdash; ContactMechanics 1.8.3.dev120+gee0163b9 documentation</title>
+  <title>Simulation of Hard-wall contacts with constrained conjugate gradient &mdash; ContactMechanics 1.8.3.dev126+g071c2a76 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
@@ -14,7 +14,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=22d0b0b4"></script>
+      <script src="../_static/documentation_options.js?v=c2f1404f"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
@@ -335,7 +335,7 @@ with <span class="math notranslate nohighlight">\(p\)</span> the pressure and <s
 <div class="cell_output docutils container">
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>    message: Polonsky converged
     success: True
-        fun: 1508.474136870956
+        fun: 1508.474136869458
           x: [[ 8.846e-03  8.876e-03 ...  8.962e-03  8.876e-03]
               [ 8.944e-03  9.172e-03 ...  8.682e-03  8.782e-03]
               ...
@@ -343,7 +343,7 @@ with <span class="math notranslate nohighlight">\(p\)</span> the pressure and <s
               [ 8.944e-03  8.782e-03 ...  9.460e-03  9.172e-03]]
         nit: 27
        nfev: 56
-      maxcv:  max_pen: 2.850890912231563e-10
+      maxcv:  max_pen: 2.87524407061035e-10
              max_pres: 0.0
         jac: [[-0.000e+00 -0.000e+00 ... -0.000e+00 -0.000e+00]
               [-0.000e+00 -0.000e+00 ... -0.000e+00 -0.000e+00]
@@ -401,8 +401,8 @@ with <span class="math notranslate nohighlight">\(p\)</span> the pressure and <s
 <img alt="../_images/e291ae3a54e637b9066d60d9cc0c9163806a9ca36d21ad39ca932f30bf633ee1.png" src="../_images/e291ae3a54e637b9066d60d9cc0c9163806a9ca36d21ad39ca932f30bf633ee1.png" />
 <img alt="../_images/b7f6ddbb23385ca7977a14c99ac1c04071de17a32e2b17f1cc7a20e37f45efd2.png" src="../_images/b7f6ddbb23385ca7977a14c99ac1c04071de17a32e2b17f1cc7a20e37f45efd2.png" />
 <img alt="../_images/598d97c5365e50212e5966afc1c0f45b40e7522ff7312c4eb43d5e9a51b3efba.png" src="../_images/598d97c5365e50212e5966afc1c0f45b40e7522ff7312c4eb43d5e9a51b3efba.png" />
-<img alt="../_images/b79f3dd2e6d3893be4f5f1da1ddc784af719fd5d40172a60ec01391fcd533dbc.png" src="../_images/b79f3dd2e6d3893be4f5f1da1ddc784af719fd5d40172a60ec01391fcd533dbc.png" />
-<img alt="../_images/902c239eeb3334b09e9a77285cfc129e32e701745c33985b3170ff7d58350a92.png" src="../_images/902c239eeb3334b09e9a77285cfc129e32e701745c33985b3170ff7d58350a92.png" />
+<img alt="../_images/caadb45750f7a99dce38e77833f4fbf997fe5a64d39590fdf19f75b29d7980e9.png" src="../_images/caadb45750f7a99dce38e77833f4fbf997fe5a64d39590fdf19f75b29d7980e9.png" />
+<img alt="../_images/60f9a4c0a3fd8c37fc833b6a776c19d34c754f8c257f23b5d474d582a0675599.png" src="../_images/60f9a4c0a3fd8c37fc833b6a776c19d34c754f8c257f23b5d474d582a0675599.png" />
 </div>
 </div>
 </section>
@@ -505,7 +505,7 @@ with <span class="math notranslate nohighlight">\(p\)</span> the pressure and <s
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>/home/runner/work/ContactMechanics/venv/lib/python3.14/site-packages/ContactMechanics/FFTElasticHalfSpace.py:1286: UserWarning: The forces are not zero at the boundary of the active domain. This is typically an indication that the contact geometry exceeds the bounds of the domain. Since this is a nonperiodic calculation, you may want to increase the size of your domain. If you are sure that the calculation is correct, set check_boundaries to False.
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>/home/runner/work/ContactMechanics/venv/lib/python3.14/site-packages/ContactMechanics/FFTElasticHalfSpace.py:1319: UserWarning: The forces are not zero at the boundary of the active domain. This is typically an indication that the contact geometry exceeds the bounds of the domain. Since this is a nonperiodic calculation, you may want to increase the size of your domain. If you are sure that the calculation is correct, set check_boundaries to False.
   warnings.warn(str(err))
 </pre></div>
 </div>

@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ContactMechanics package &mdash; ContactMechanics 1.8.3.dev120+gee0163b9 documentation</title>
+  <title>ContactMechanics package &mdash; ContactMechanics 1.8.3.dev126+g071c2a76 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
@@ -14,7 +14,7 @@
   
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=22d0b0b4"></script>
+      <script src="../_static/documentation_options.js?v=c2f1404f"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
@@ -113,6 +113,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.nb_subdomain_grid_pts"><code class="docutils literal notranslate"><span class="pre">PeriodicFFTElasticHalfSpace.nb_subdomain_grid_pts</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.subdomain_locations"><code class="docutils literal notranslate"><span class="pre">PeriodicFFTElasticHalfSpace.subdomain_locations</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.subdomain_slices"><code class="docutils literal notranslate"><span class="pre">PeriodicFFTElasticHalfSpace.subdomain_slices</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.surface_stiffness"><code class="docutils literal notranslate"><span class="pre">PeriodicFFTElasticHalfSpace.surface_stiffness</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.topography_nb_subdomain_grid_pts"><code class="docutils literal notranslate"><span class="pre">PeriodicFFTElasticHalfSpace.topography_nb_subdomain_grid_pts</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.topography_subdomain_locations"><code class="docutils literal notranslate"><span class="pre">PeriodicFFTElasticHalfSpace.topography_subdomain_locations</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.topography_subdomain_slices"><code class="docutils literal notranslate"><span class="pre">PeriodicFFTElasticHalfSpace.topography_subdomain_slices</span></code></a></li>
@@ -575,6 +576,8 @@ Academic Press, New York, 1969, pp. 136-211.</p>
 </dd>
 <dt><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.subdomain_slices" title="ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.subdomain_slices"><code class="xref py py-obj docutils literal notranslate"><span class="pre">subdomain_slices</span></code></a></dt><dd><p>When working in Parallel one processor holds only Part of the Data</p>
 </dd>
+<dt><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.surface_stiffness" title="ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.surface_stiffness"><code class="xref py py-obj docutils literal notranslate"><span class="pre">surface_stiffness</span></code></a></dt><dd><p>Inverse of the Green’s function in Fourier space.</p>
+</dd>
 <dt><strong>topography_nb_subdomain_grid_pts</strong></dt><dd></dd>
 <dt><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.FreeFFTElasticHalfSpace.topography_subdomain_locations" title="ContactMechanics.FFTElasticHalfSpace.FreeFFTElasticHalfSpace.topography_subdomain_locations"><code class="xref py py-obj docutils literal notranslate"><span class="pre">topography_subdomain_locations</span></code></a></dt><dd><p>Location of the local subdomain of the topography.</p>
 </dd>
@@ -603,7 +606,7 @@ Academic Press, New York, 1969, pp. 136-211.</p>
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">evaluate</span></code>(disp[, pot, forces])</p></td>
 <td><p>Evaluates the elastic energy and the point forces Keyword Arguments: disp   -- array of distances pot    -- (default True) if true, returns potential energy forces -- (default False) if true, returns forces</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.FreeFFTElasticHalfSpace.evaluate_disp" title="ContactMechanics.FFTElasticHalfSpace.FreeFFTElasticHalfSpace.evaluate_disp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">evaluate_disp</span></code></a>(forces[, bIncludePadding])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.FreeFFTElasticHalfSpace.evaluate_disp" title="ContactMechanics.FFTElasticHalfSpace.FreeFFTElasticHalfSpace.evaluate_disp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">evaluate_disp</span></code></a>(forces[, bIncludePadding, out])</p></td>
 <td><p>Computes the displacement due to a given force array</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">evaluate_elastic_energy</span></code>(forces, disp)</p></td>
@@ -700,6 +703,8 @@ contact modulus is young / (1 - poisson**2). (Default: 0)</p></li>
 </dd>
 <dt><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.subdomain_slices" title="ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.subdomain_slices"><code class="xref py py-obj docutils literal notranslate"><span class="pre">subdomain_slices</span></code></a></dt><dd><p>When working in Parallel one processor holds only Part of the Data</p>
 </dd>
+<dt><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.surface_stiffness" title="ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.surface_stiffness"><code class="xref py py-obj docutils literal notranslate"><span class="pre">surface_stiffness</span></code></a></dt><dd><p>Inverse of the Green’s function in Fourier space.</p>
+</dd>
 <dt><strong>topography_nb_subdomain_grid_pts</strong></dt><dd></dd>
 <dt><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.FreeFFTElasticHalfSpace.topography_subdomain_locations" title="ContactMechanics.FFTElasticHalfSpace.FreeFFTElasticHalfSpace.topography_subdomain_locations"><code class="xref py py-obj docutils literal notranslate"><span class="pre">topography_subdomain_locations</span></code></a></dt><dd><p>Location of the local subdomain of the topography.</p>
 </dd>
@@ -728,7 +733,7 @@ contact modulus is young / (1 - poisson**2). (Default: 0)</p></li>
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">evaluate</span></code>(disp[, pot, forces])</p></td>
 <td><p>Evaluates the elastic energy and the point forces Keyword Arguments: disp   -- array of distances pot    -- (default True) if true, returns potential energy forces -- (default False) if true, returns forces</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.FreeFFTElasticHalfSpace.evaluate_disp" title="ContactMechanics.FFTElasticHalfSpace.FreeFFTElasticHalfSpace.evaluate_disp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">evaluate_disp</span></code></a>(forces[, bIncludePadding])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.FreeFFTElasticHalfSpace.evaluate_disp" title="ContactMechanics.FFTElasticHalfSpace.FreeFFTElasticHalfSpace.evaluate_disp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">evaluate_disp</span></code></a>(forces[, bIncludePadding, out])</p></td>
 <td><p>Computes the displacement due to a given force array</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">evaluate_elastic_energy</span></code>(forces, disp)</p></td>
@@ -811,7 +816,7 @@ active domain</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="ContactMechanics.FFTElasticHalfSpace.FreeFFTElasticHalfSpace.evaluate_disp">
-<span class="sig-name descname"><span class="pre">evaluate_disp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">forces</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bIncludePadding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ContactMechanics.FFTElasticHalfSpace.FreeFFTElasticHalfSpace.evaluate_disp" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">evaluate_disp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">forces</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bIncludePadding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ContactMechanics.FFTElasticHalfSpace.FreeFFTElasticHalfSpace.evaluate_disp" title="Link to this definition"></a></dt>
 <dd><p>Computes the displacement due to a given force array</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -823,6 +828,8 @@ or without (the shape is <cite>topography_nb_subdomain_grid_pts</cite>) the padd
 <li><p><strong>bIncludePadding</strong> (<em>bool</em>) – if True, the returned displacement array includes the padded
 region, else only the unpadded region is returned.
 Defaults to False.</p></li>
+<li><p><strong>out</strong> (<em>ndarray</em><em>, </em><em>optional</em>) – Array that receives the displacements; <cite>forces</cite> itself is allowed
+if it has the shape of the result. (Default: a new array)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
@@ -915,6 +922,8 @@ the stiffness at q=0 is the physical stiffness of the layer.</p>
 </dd>
 <dt><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.subdomain_slices" title="ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.subdomain_slices"><code class="xref py py-obj docutils literal notranslate"><span class="pre">subdomain_slices</span></code></a></dt><dd><p>When working in Parallel one processor holds only Part of the Data</p>
 </dd>
+<dt><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.surface_stiffness" title="ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.surface_stiffness"><code class="xref py py-obj docutils literal notranslate"><span class="pre">surface_stiffness</span></code></a></dt><dd><p>Inverse of the Green’s function in Fourier space.</p>
+</dd>
 <dt><strong>topography_nb_subdomain_grid_pts</strong></dt><dd></dd>
 <dt><strong>topography_subdomain_locations</strong></dt><dd></dd>
 <dt><strong>topography_subdomain_slices</strong></dt><dd></dd>
@@ -936,7 +945,7 @@ the stiffness at q=0 is the physical stiffness of the layer.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.evaluate" title="ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.evaluate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">evaluate</span></code></a>(disp[, pot, forces])</p></td>
 <td><p>Evaluates the elastic energy and the point forces Keyword Arguments: disp   -- array of distances pot    -- (default True) if true, returns potential energy forces -- (default False) if true, returns forces</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.evaluate_disp" title="ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.evaluate_disp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">evaluate_disp</span></code></a>(forces)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.evaluate_disp" title="ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.evaluate_disp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">evaluate_disp</span></code></a>(forces[, out])</p></td>
 <td><p>Computes the displacement due to a given force array</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.evaluate_elastic_energy" title="ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.evaluate_elastic_energy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">evaluate_elastic_energy</span></code></a>(forces, disp)</p></td>
@@ -1050,6 +1059,8 @@ nb_domain_grid_pts must match the half-space’s nb_domain_grid_pts.</p></li>
 </dd>
 <dt><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.subdomain_slices" title="ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.subdomain_slices"><code class="xref py py-obj docutils literal notranslate"><span class="pre">subdomain_slices</span></code></a></dt><dd><p>When working in Parallel one processor holds only Part of the Data</p>
 </dd>
+<dt><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.surface_stiffness" title="ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.surface_stiffness"><code class="xref py py-obj docutils literal notranslate"><span class="pre">surface_stiffness</span></code></a></dt><dd><p>Inverse of the Green’s function in Fourier space.</p>
+</dd>
 <dt><strong>topography_nb_subdomain_grid_pts</strong></dt><dd></dd>
 <dt><strong>topography_subdomain_locations</strong></dt><dd></dd>
 <dt><strong>topography_subdomain_slices</strong></dt><dd></dd>
@@ -1071,7 +1082,7 @@ nb_domain_grid_pts must match the half-space’s nb_domain_grid_pts.</p></li>
 <tr class="row-even"><td><p><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.evaluate" title="ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.evaluate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">evaluate</span></code></a>(disp[, pot, forces])</p></td>
 <td><p>Evaluates the elastic energy and the point forces Keyword Arguments: disp   -- array of distances pot    -- (default True) if true, returns potential energy forces -- (default False) if true, returns forces</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.evaluate_disp" title="ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.evaluate_disp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">evaluate_disp</span></code></a>(forces)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.evaluate_disp" title="ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.evaluate_disp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">evaluate_disp</span></code></a>(forces[, out])</p></td>
 <td><p>Computes the displacement due to a given force array</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.evaluate_elastic_energy" title="ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.evaluate_elastic_energy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">evaluate_elastic_energy</span></code></a>(forces, disp)</p></td>
@@ -1131,14 +1142,18 @@ forces – (default False) if true, returns forces</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.evaluate_disp">
-<span class="sig-name descname"><span class="pre">evaluate_disp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">forces</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.evaluate_disp" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">evaluate_disp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">forces</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.evaluate_disp" title="Link to this definition"></a></dt>
 <dd><p>Computes the displacement due to a given force array</p>
 <p>Sign convention: <cite>forces</cite> are the forces exerted <em>by</em> the substrate
 on its surface nodes (as returned by <cite>evaluate_force</cite>), i.e. they are
 negative where the substrate is compressed. Displacements are
 positive into the substrate.</p>
 <p>Keyword Arguments:
-forces   – a numpy array containing point forces (<em>not</em> pressures)</p>
+forces   – a numpy array containing point forces (<em>not</em> pressures)
+out      – array that receives the displacements; <cite>forces</cite> itself is</p>
+<blockquote>
+<div><p>allowed (default: a new array)</p>
+</div></blockquote>
 </dd></dl>
 
 <dl class="py method">
@@ -1365,6 +1380,13 @@ see FreeFFTElasticHalfSpace.</p>
 </dd></dl>
 
 <dl class="py property">
+<dt class="sig sig-object py" id="ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.surface_stiffness">
+<span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">surface_stiffness</span></span><a class="headerlink" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.surface_stiffness" title="Link to this definition"></a></dt>
+<dd><p>Inverse of the Green’s function in Fourier space. It is computed when
+it is first needed, since only the Fourier-space functions use it.</p>
+</dd></dl>
+
+<dl class="py property">
 <dt class="sig sig-object py" id="ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.topography_nb_subdomain_grid_pts">
 <span class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></span><span class="sig-name descname"><span class="pre">topography_nb_subdomain_grid_pts</span></span><a class="headerlink" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.topography_nb_subdomain_grid_pts" title="Link to this definition"></a></dt>
 <dd></dd></dl>
@@ -1418,6 +1440,8 @@ Periodic images are numerically summed to obtain the periodicity.</p>
 </dd>
 <dt><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.subdomain_slices" title="ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.subdomain_slices"><code class="xref py py-obj docutils literal notranslate"><span class="pre">subdomain_slices</span></code></a></dt><dd><p>When working in Parallel one processor holds only Part of the Data</p>
 </dd>
+<dt><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.surface_stiffness" title="ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.surface_stiffness"><code class="xref py py-obj docutils literal notranslate"><span class="pre">surface_stiffness</span></code></a></dt><dd><p>Inverse of the Green’s function in Fourier space.</p>
+</dd>
 <dt><strong>topography_nb_subdomain_grid_pts</strong></dt><dd></dd>
 <dt><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.FreeFFTElasticHalfSpace.topography_subdomain_locations" title="ContactMechanics.FFTElasticHalfSpace.FreeFFTElasticHalfSpace.topography_subdomain_locations"><code class="xref py py-obj docutils literal notranslate"><span class="pre">topography_subdomain_locations</span></code></a></dt><dd><p>Location of the local subdomain of the topography.</p>
 </dd>
@@ -1446,7 +1470,7 @@ Periodic images are numerically summed to obtain the periodicity.</p>
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">evaluate</span></code>(disp[, pot, forces])</p></td>
 <td><p>Evaluates the elastic energy and the point forces Keyword Arguments: disp   -- array of distances pot    -- (default True) if true, returns potential energy forces -- (default False) if true, returns forces</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.SemiPeriodicFFTElasticHalfSpace.evaluate_disp" title="ContactMechanics.FFTElasticHalfSpace.SemiPeriodicFFTElasticHalfSpace.evaluate_disp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">evaluate_disp</span></code></a>(forces[, bIncludePadding])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.SemiPeriodicFFTElasticHalfSpace.evaluate_disp" title="ContactMechanics.FFTElasticHalfSpace.SemiPeriodicFFTElasticHalfSpace.evaluate_disp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">evaluate_disp</span></code></a>(forces[, bIncludePadding, out])</p></td>
 <td><p>Computes the displacement due to a given force array</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">evaluate_elastic_energy</span></code>(forces, disp)</p></td>
@@ -1561,6 +1585,8 @@ contact modulus is young / (1 - poisson**2). (Default: 0)</p></li>
 </dd>
 <dt><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.subdomain_slices" title="ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.subdomain_slices"><code class="xref py py-obj docutils literal notranslate"><span class="pre">subdomain_slices</span></code></a></dt><dd><p>When working in Parallel one processor holds only Part of the Data</p>
 </dd>
+<dt><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.surface_stiffness" title="ContactMechanics.FFTElasticHalfSpace.PeriodicFFTElasticHalfSpace.surface_stiffness"><code class="xref py py-obj docutils literal notranslate"><span class="pre">surface_stiffness</span></code></a></dt><dd><p>Inverse of the Green’s function in Fourier space.</p>
+</dd>
 <dt><strong>topography_nb_subdomain_grid_pts</strong></dt><dd></dd>
 <dt><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.FreeFFTElasticHalfSpace.topography_subdomain_locations" title="ContactMechanics.FFTElasticHalfSpace.FreeFFTElasticHalfSpace.topography_subdomain_locations"><code class="xref py py-obj docutils literal notranslate"><span class="pre">topography_subdomain_locations</span></code></a></dt><dd><p>Location of the local subdomain of the topography.</p>
 </dd>
@@ -1589,7 +1615,7 @@ contact modulus is young / (1 - poisson**2). (Default: 0)</p></li>
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">evaluate</span></code>(disp[, pot, forces])</p></td>
 <td><p>Evaluates the elastic energy and the point forces Keyword Arguments: disp   -- array of distances pot    -- (default True) if true, returns potential energy forces -- (default False) if true, returns forces</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.SemiPeriodicFFTElasticHalfSpace.evaluate_disp" title="ContactMechanics.FFTElasticHalfSpace.SemiPeriodicFFTElasticHalfSpace.evaluate_disp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">evaluate_disp</span></code></a>(forces[, bIncludePadding])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#ContactMechanics.FFTElasticHalfSpace.SemiPeriodicFFTElasticHalfSpace.evaluate_disp" title="ContactMechanics.FFTElasticHalfSpace.SemiPeriodicFFTElasticHalfSpace.evaluate_disp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">evaluate_disp</span></code></a>(forces[, bIncludePadding, out])</p></td>
 <td><p>Computes the displacement due to a given force array</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">evaluate_elastic_energy</span></code>(forces, disp)</p></td>
@@ -1639,7 +1665,7 @@ contact modulus is young / (1 - poisson**2). (Default: 0)</p></li>
 </table>
 <dl class="py method">
 <dt class="sig sig-object py" id="ContactMechanics.FFTElasticHalfSpace.SemiPeriodicFFTElasticHalfSpace.evaluate_disp">
-<span class="sig-name descname"><span class="pre">evaluate_disp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">forces</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bIncludePadding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">floating</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#ContactMechanics.FFTElasticHalfSpace.SemiPeriodicFFTElasticHalfSpace.evaluate_disp" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">evaluate_disp</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">forces</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bIncludePadding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">NDArray</span><span class="p"><span class="pre">[</span></span><span class="pre">floating</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#ContactMechanics.FFTElasticHalfSpace.SemiPeriodicFFTElasticHalfSpace.evaluate_disp" title="Link to this definition"></a></dt>
 <dd><p>Computes the displacement due to a given force array</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -1651,6 +1677,7 @@ padded region.</p></li>
 <li><p><strong>bIncludePadding</strong> (<em>bool</em>) – if True, the returned displacement array includes the padded
 region, else only the unpadded region is returned.
 Defaults to False.</p></li>
+<li><p><strong>out</strong> (<em>ndarray</em><em>, </em><em>optional</em>) – Array that receives the displacements. (Default: a new array)</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
