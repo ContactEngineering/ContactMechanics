@@ -18,6 +18,12 @@ Change log for ContactMechanics
 
 <!-- towncrier release notes start -->
 
+v1.9.1 (30Dec26)
+----------------
+
+- BUILD: The package is uploaded to PyPI again; version 1.9.0 is only on GitHub, as its
+  upload failed
+
 v1.9.0 (30Dec26)
 ----------------
 
