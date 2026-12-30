@@ -23,6 +23,7 @@ v1.9.1 (30Dec26)
 
 - BUILD: The package is uploaded to PyPI again; version 1.9.0 is only on GitHub, as its
   upload failed
+- CI: The upload to PyPI uses a trusted publisher instead of a stored token
 
 v1.9.0 (30Dec26)
 ----------------
