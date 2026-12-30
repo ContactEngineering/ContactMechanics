@@ -44,7 +44,7 @@ docs = [
 [project.urls]
 documentation = "https://contactengineering.github.io/ContactMechanics/"
 repository = "https://github.com/ContactEngineering/ContactMechanics"
-changelog = "https://github.com/ContactEngineering/ContactMechanics/blob/main/ContactMechanics/ChangeLog.md"
+changelog = "https://github.com/ContactEngineering/ContactMechanics/blob/main/CHANGELOG.md"
 
 [project.scripts]
 ce_hard_wall = "ContactMechanics.CommandLineInterface.HardWall:main"
@@ -52,7 +52,7 @@ ce_hard_wall = "ContactMechanics.CommandLineInterface.HardWall:main"
 [tool.towncrier]
 # Changelog fragments: see changelog.d/README.md.
 directory = "changelog.d"
-filename = "ContactMechanics/ChangeLog.md"
+filename = "CHANGELOG.md"
 template = "changelog.d/template.md.j2"
 start_string = "<!-- towncrier release notes start -->\n"
 # The template renders the version heading itself, in this changelog's style.

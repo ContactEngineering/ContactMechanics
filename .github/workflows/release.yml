@@ -1,0 +1,45 @@
+name: Release
+
+# A release is a tag of the form X.Y.Z on the merge commit of the release PR
+# (see "Releasing" in changelog.d/README.md). Pushing one creates its page on
+# GitHub, titled vX.Y.Z, with the version's section of CHANGELOG.md as notes;
+# the notes of a page that exists already are replaced. The job fails if
+# CHANGELOG.md at the tag has no section for the version: the changelog has
+# to be built and merged before the release is tagged.
+#
+# publish.yml uploads the package to PyPI on the same tag.
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+jobs:
+  release-page:
+    name: Release page
+    runs-on: ubuntu-latest
+    permissions:
+      # to create the release page of the tag
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Release notes
+        run: |
+          python3 .github/release_notes.py "${GITHUB_REF_NAME}" > "${RUNNER_TEMP}/release_notes.md"
+          cat "${RUNNER_TEMP}/release_notes.md"
+
+      - name: Create the release page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${GITHUB_REF_NAME}" > /dev/null 2>&1; then
+            gh release edit "${GITHUB_REF_NAME}" --notes-file "${RUNNER_TEMP}/release_notes.md"
+          else
+            gh release create "${GITHUB_REF_NAME}" --verify-tag \
+              --title "v${GITHUB_REF_NAME}" --notes-file "${RUNNER_TEMP}/release_notes.md"
+          fi

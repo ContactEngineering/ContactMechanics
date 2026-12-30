@@ -88,6 +88,7 @@ v1.9.0 (30Dec26)
 - CI: Tests must cover at least 90% of the code
 - CI: Test Python 3.15 and the oldest supported versions of all dependencies
 - CI: New commits are checked for passwords, keys and tokens
+- CI: A release tag creates its page on GitHub from the changelog
 
 v1.8.3 (28Jul26)
 ----------------

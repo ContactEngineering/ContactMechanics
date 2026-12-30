@@ -1,8 +1,8 @@
 # Changelog fragments
 
 Every PR adds its changelog entry here, as a file of its own, instead of editing
-[ChangeLog.md](../ContactMechanics/ChangeLog.md). At release, [towncrier](https://towncrier.readthedocs.io)
-turns the files into the new version's section of `ChangeLog.md` and deletes them.
+[CHANGELOG.md](../CHANGELOG.md). At release, [towncrier](https://towncrier.readthedocs.io)
+turns the files into the new version's section of `CHANGELOG.md` and deletes them.
 No two PRs edit the same file, so open PRs no longer conflict over the changelog.
 
 ## Writing one
@@ -65,14 +65,21 @@ On a release branch off `main`:
 uvx towncrier build --yes --version 1.9.0 --date "$(LC_ALL=C date -u +%d%b%y)"
 ```
 
-That writes the `v1.9.0 (DDMonYY)` section at the top of `ChangeLog.md` and
+That writes the `v1.9.0 (DDMonYY)` section at the top of `CHANGELOG.md` and
 `git rm`s the fragments. Commit, open the release PR, and tag the merge commit
 `1.9.0`: the package takes its version from the tag.
+
+Pushing the tag publishes the package on PyPI and creates the
+[release page](../../../releases) on GitHub, titled `v1.9.0`, with that section as
+its notes (the `Release` workflow, `.github/workflows/release.yml`, and
+`.github/release_notes.py`). The workflow fails if `CHANGELOG.md` at the tag has no
+section for the version, so tag only after the release PR is merged. Check that the
+page is there.
 
 ## Checks
 
 The `Changelog fragment` check fails a PR into `main` that adds no fragment or
-edits `ChangeLog.md` directly. A release PR, which edits `ChangeLog.md` and
+edits `CHANGELOG.md` directly. A release PR, which edits `CHANGELOG.md` and
 deletes fragments, passes. The `no-changelog` label lifts both rules, but the
 fragments a PR adds or changes are always checked against the style.
 
