@@ -153,6 +153,30 @@ def constrained_conjugate_gradients(substrate, topography, hardness=None,
         offset: offset i rigid surface, results from the optimization processes
            when the external_force is constrained
         success: whether the tolerances were reached
+
+    Notes
+    -----
+    Each iteration (1) determines the contact area from the sign of the
+    forces, (2) computes the gap and, at given external force, the offset as
+    the mean gap in the contact area, (3) updates the search direction, which
+    is the gap in the contact area plus, in a conjugate-gradient step, a
+    multiple of the previous direction, (4) computes the elastic displacement
+    of the search direction and from it the step length, (5) updates the
+    forces, sets tensile forces to zero and rescales them to the external
+    force, (6) applies a force to points that penetrate without carrying
+    force, which resets the iteration to steepest descent, and (7) computes
+    the displacements of the new forces. For plastic calculations, forces are
+    limited by the hardness; if (almost) all of the contact flows, the forces
+    are mixed with the hardness of the penetrating points instead.
+
+    The displacements, forces, search direction and gap are stored on the
+    (local) grid of the topography and updated in place, with one more array
+    as scratch space. Nonperiodic substrates pad this grid to twice its size
+    in each direction. Forces vanish in the padding region; the substrate
+    pads them in the buffer of its Fourier transform and returns the
+    displacements on the topography. Displacements in the padding region
+    are computed once, for `result.x`. Convergence of the displacements is
+    judged on the topography.
     """
 
     @doi('10.1016/j.triboint.2005.11.008',  # Almqvist et al.
@@ -182,29 +206,52 @@ def constrained_conjugate_gradients(substrate, topography, hardness=None,
 
     # Note: Suffix _r denotes real-space _q reciprocal space 2d-arrays
 
-    # slice of the local data of the computation subdomain corresponding to the
-    # topography subdomain. It's typically the first half of the computation
-    # subdomain (along the non-parallelized dimension) for FreeFFTElHS
-    # It's the same for PeriodicFFTElHS
-    comp_slice = [slice(0, max(0, min(substrate.nb_grid_pts[i] - substrate.subdomain_locations[i],
-                                      substrate.nb_subdomain_grid_pts[i])))
-                  for i in range(substrate.dim)]
+    # The state of the solver lives on the (local) grid of the topography.
+    # Nonperiodic substrates pad this grid; forces vanish in the padding
+    # region, and displacements there are only computed for the result.
+    # Arrays of this shape are allocated once and updated in place.
+    nb_pts = tuple(topography.nb_subdomain_grid_pts)
+    # Slice of the local data of the computational subdomain that corresponds
+    # to the topography subdomain
+    comp_slice = tuple(slice(0, max(0, min(substrate.nb_grid_pts[i] - substrate.subdomain_locations[i],
+                                           substrate.nb_subdomain_grid_pts[i])))
+                       for i in range(substrate.dim))
+    # Decided from the global grids: all MPI processes must take the same
+    # branch because the elastic response is evaluated collectively
+    is_padded = tuple(substrate.nb_domain_grid_pts) != tuple(topography.nb_grid_pts)
 
-    comp_mask = np.zeros(substrate.nb_subdomain_grid_pts, dtype=bool)
-    comp_mask[tuple(comp_slice)] = True
-
-    surf_mask = np.ma.getmask(heights)
-    if surf_mask is np.ma.nomask:
-        surf_mask = np.ones(topography.nb_subdomain_grid_pts, dtype=bool)
+    # Points with undefined heights carry no force; `valid` is None if all
+    # heights are defined
+    valid = None
+    if np.ma.getmask(heights) is not np.ma.nomask:
+        valid = np.logical_not(np.ma.getmaskarray(heights))
+        if valid.all():
+            valid = None
+    if valid is None:
+        surface_r = np.ma.getdata(heights)
     else:
-        comp_mask[tuple(comp_slice)][surf_mask] = False
-        surf_mask = np.logical_not(surf_mask)
+        surface_r = np.where(valid, np.ma.getdata(heights), 0.0)
 
-    masked_surface = np.asarray(heights[surf_mask])
-    nb_surface_pts = reduction.sum(surf_mask * 1)
+    def count(mask):
+        return reduction.sum(np.count_nonzero(mask))
 
-    pad_mask = np.logical_not(comp_mask)
-    N_pad = reduction.sum(pad_mask * 1)
+    def restrict(mask):
+        """Remove points with undefined heights from a mask, in place"""
+        if valid is not None:
+            np.logical_and(mask, valid, out=mask)
+        return mask
+
+    def valid_max(values):
+        if valid is None:
+            return reduction.max(values)
+        return reduction.max(np.max(values, where=valid, initial=-np.inf))
+
+    def valid_min(values):
+        if valid is None:
+            return reduction.min(values)
+        return reduction.min(np.min(values, where=valid, initial=np.inf))
+
+    nb_surface_pts = reduction.sum(surface_r.size) if valid is None else count(valid)
 
     def contact_modulus():
         # Only needed for default tolerances. Substrates that do not define a
@@ -238,7 +285,7 @@ def constrained_conjugate_gradients(substrate, topography, hardness=None,
                 if pentol is None or forcetol is None:
                     raise
         elif offset is not None:
-            length_scale = abs(offset + reduction.sum(masked_surface) / nb_surface_pts)
+            length_scale = abs(offset + reduction.sum(surface_r) / nb_surface_pts)
     if length_scale == 0:
         if pentol is None:
             raise ValueError('Cannot infer a length scale for a flat topography without load. Please specify '
@@ -266,17 +313,16 @@ def constrained_conjugate_gradients(substrate, topography, hardness=None,
         offset = 0
 
     if hardness is not None:
-        # Hardness on the computational grid; there is no limit in the padding region
-        hardness_r = np.full(substrate.nb_subdomain_grid_pts, np.inf)
-        hardness_r[tuple(comp_slice)] = hardness
-        hardness_c = hardness_r[comp_mask]
+        # Hardness on the topography grid (not copied if it is a number)
+        hardness_r = np.broadcast_to(np.asarray(hardness, dtype=float), nb_pts)
 
-    if initial_displacements is None:
-        u_r = np.zeros(substrate.nb_subdomain_grid_pts)
-    else:
-        u_r = initial_displacements.copy()
-
-    u_r[comp_mask] = np.where(u_r[comp_mask] < masked_surface + offset, masked_surface + offset, u_r[comp_mask])
+        def total_hardness(mask=None):
+            """Sum of the hardness over the points in `mask` that have defined heights"""
+            if mask is None:
+                mask = valid
+            if mask is None:
+                return reduction.sum(hardness_r)
+            return reduction.sum(hardness_r[mask])
 
     result = optim.OptimizeResult()
     result.nfev = 0
@@ -284,17 +330,39 @@ def constrained_conjugate_gradients(substrate, topography, hardness=None,
     result.success = False
     result.message = "Not Converged (yet)"
 
-    # Compute forces
-    # f_r = -np.fft.ifft2(np.fft.fft2(u_r)/gf_q).real
-    if initial_forces is None:
-        f_r = substrate.evaluate_force(u_r)
-    else:
-        f_r = initial_forces.copy()
-        u_r = substrate.evaluate_disp(f_r)
+    def padded(values_r):
+        """Copy of an array on the topography grid on the grid of the substrate"""
+        if not is_padded:
+            return values_r.copy()
+        padded_values = np.zeros(substrate.nb_subdomain_grid_pts, dtype=values_r.dtype)
+        padded_values[comp_slice] = values_r
+        return padded_values
 
+    # Displacements u_r, forces f_r, search direction t_r, gap g_r and a
+    # scratch array s_r, all on the topography grid
+    g_r = np.empty(nb_pts)
+    if initial_forces is None:
+        # Compute forces from displacements that do not penetrate
+        if initial_displacements is None:
+            u_r = np.zeros(substrate.nb_subdomain_grid_pts)
+        else:
+            u_r = np.array(initial_displacements, dtype=float)
+        np.add(surface_r, offset, out=g_r)
+        penetrating = restrict(u_r[comp_slice] < g_r)
+        np.copyto(u_r[comp_slice], g_r, where=penetrating)
+        f_r = substrate.evaluate_force(u_r)
+        del u_r, penetrating
+        if is_padded:
+            # Forces outside the topography are not part of the problem
+            f_r = f_r[comp_slice].copy()
+    else:
+        f_r = np.array(initial_forces, dtype=float)
+        if f_r.shape != nb_pts:
+            f_r = f_r[comp_slice].copy()
     result.nfev += 1
-    # Force outside the computational region must be zero
-    f_r[pad_mask] = 0.0
+    # Force at undefined heights must be zero
+    if valid is not None:
+        f_r[np.logical_not(valid)] = 0.0
 
     if initial_forces is None:
         # Start from a consistent state: Remove tensile forces and recompute
@@ -303,14 +371,15 @@ def constrained_conjugate_gradients(substrate, topography, hardness=None,
         # while it is finite after the first step. The CG factor G/G_old then
         # becomes huge and the iteration stalls.
         f_r[f_r > 0.0] = 0.0
-        u_r = substrate.evaluate_disp(f_r)
         result.nfev += 1
+    u_r = substrate.evaluate_disp(f_r)
+    s_r = np.empty(nb_pts)
 
     # iteration
     delta = 0
     delta_str = 'reset'
     G_old = 1.0
-    t_r = np.zeros_like(u_r)
+    t_r = np.zeros(nb_pts)
 
     tau = 0.0
 
@@ -322,31 +391,34 @@ def constrained_conjugate_gradients(substrate, topography, hardness=None,
 
     def finalize():
         """Store the final state, computed from the current iterate"""
-        # Return full u_r because this is required to reproduce force
-        # from evaluate_force
-        result.x = u_r
-        # Return partial f_r because force outside computational region
+        # Return the displacements on the full grid of the substrate because
+        # this is required to reproduce the force from evaluate_force
+        if is_padded:
+            result.x = substrate.evaluate_disp(f_r, bIncludePadding=True)
+            result.nfev += 1
+        else:
+            result.x = u_r
+        # Return the force on the topography grid because the force outside
         # is zero anyway
-        result.jac = -f_r[tuple(comp_slice)]
-        gap = u_r[comp_mask] - masked_surface - offset
+        result.jac = -f_r
+        np.subtract(u_r, surface_r, out=g_r)
+        np.subtract(g_r, offset, out=g_r)
+        penetrating = restrict(g_r < 0.0)
         if delta_str == 'mix':
             # All contact is plastic; contact is identified from the gap
-            active_set = np.zeros_like(comp_mask)
-            active_set[comp_mask] = gap < 0.0
+            active_set = penetrating
         else:
             active_set = f_r < 0.0
             if hardness is not None:
                 active_set = np.logical_and(active_set, f_r > -hardness_r)
-        result.active_set = active_set
+        result.active_set = padded(active_set)
         if hardness is not None:
-            plastic = np.zeros_like(comp_mask)
             if delta_str == 'mix':
-                plastic[comp_mask] = gap < 0.0
+                result.plastic = penetrating
             else:
-                plastic[comp_mask] = np.logical_and(f_r[comp_mask] <= -hardness_c, gap < 0.0)
-            result.plastic = plastic[tuple(comp_slice)]
+                result.plastic = np.logical_and(f_r <= -hardness_r, penetrating)
         # Compute elastic energy
-        result.fun = -reduction.sum(f_r[tuple(comp_slice)] * u_r[tuple(comp_slice)]) / 2
+        result.fun = -reduction.sum(np.multiply(f_r, u_r, out=s_r)) / 2
         result.offset = offset
         return result
 
@@ -357,18 +429,21 @@ def constrained_conjugate_gradients(substrate, topography, hardness=None,
         c_r = f_r < 0.0
 
         # Compute total contact area (area with compressive force)
-        A_contact = reduction.sum(c_r * 1)
+        A_contact = count(c_r)
 
         # If a hardness is specified, exclude values that exceed the hardness
         # from the "contact area". Note: "contact area" here is the region that
         # is optimized by the CG iteration.
         if hardness is not None:
             register_plastic_doi()
-            c_r = np.logical_and(c_r, f_r > -hardness_r)
+            np.logical_and(c_r, f_r > -hardness_r, out=c_r)
 
         # Compute total are treated by the CG optimizer (which exclude flowing
         # portions).
-        A_cg = reduction.sum(c_r * 1)
+        A_cg = count(c_r)
+
+        # Compute the gap
+        np.subtract(u_r, surface_r, out=g_r)
 
         # We now decide if we do a Polonsky-Keer (sd/cg) step or a mixing step.
         # The Polonsky-Keer step is only possible if we have a "cg" controlled
@@ -380,42 +455,47 @@ def constrained_conjugate_gradients(substrate, topography, hardness=None,
             if delta_str == 'mix':
                 delta_str = 'sd'  # If the last step was mixing, this is now steepest descent
 
-            # Compute gap and adjust offset (if at constant external force)
-            g_r = u_r[comp_mask] - masked_surface
+            # Adjust offset (if at constant external force)
             if external_force is not None:
                 if A_cg > 0:
-                    offset = reduction.sum(g_r[c_r[comp_mask]]) / A_cg
+                    offset = reduction.sum(g_r[c_r]) / A_cg
                 else:
                     # No contact (e.g. at zero load): the rigid surface just
                     # touches the substrate
-                    offset = reduction.min(g_r)
+                    offset = valid_min(g_r)
             g_r -= offset
 
             # Compute G = sum(g*g) (over contact area only)
-            G = reduction.sum(c_r[comp_mask] * g_r * g_r)
+            np.multiply(g_r, g_r, out=s_r)
+            s_r *= c_r
+            G = reduction.sum(s_r)
 
             # t = (g + delta*(G/G_old)*t) inside contact area and 0 outside
             if delta > 0 and G_old > 0:
-                t_r[comp_mask] = c_r[comp_mask] * (g_r + delta * (G / G_old) * t_r[comp_mask])
+                t_r *= delta * (G / G_old)
+                t_r += g_r
+                t_r *= c_r
             else:
-                t_r[comp_mask] = c_r[comp_mask] * g_r
+                np.multiply(c_r, g_r, out=t_r)
 
             # Compute elastic displacement that belong to t_r
             # substrate (Nelastic manifold: r_r is negative of Polonsky,  Kerr's r)
             # r_r = -np.fft.ifft2(gf_q*np.fft.fft2(t_r)).real
-            r_r = substrate.evaluate_disp(t_r)
+            r_r = substrate.evaluate_disp(t_r, out=s_r)
             result.nfev += 1
             # Note: Sign reversed from Polonsky, Keer because this r_r is negative of theirs.
             tau = 0.0
             if A_cg > 0:
-                # tau = -sum(g*t)/sum(r*t) where sum is only over contact region
-                x = -reduction.sum(c_r * r_r * t_r)
+                # tau = -sum(g*t)/sum(r*t) where sum is only over contact
+                # region, outside of which t vanishes
+                r_r *= t_r
+                x = -reduction.sum(r_r)
                 if x > 0.0:
-                    tau = reduction.sum(c_r[comp_mask] * g_r * t_r[comp_mask]) / x
+                    tau = reduction.sum(np.multiply(g_r, t_r, out=s_r)) / x
                 else:
                     G = 0.0
 
-            f_r += tau * c_r * t_r
+            f_r += np.multiply(t_r, tau, out=s_r)
 
             # Reset mixing factor
             current_mixfac = mixfac
@@ -430,22 +510,22 @@ def constrained_conjugate_gradients(substrate, topography, hardness=None,
                 mixsteps = minmixsteps
                 delta_str = 'mix'
 
-            # Compute gap and adjust offset (if at constant external force)
-            g_r = u_r[comp_mask] - masked_surface
+            # Adjust offset (if at constant external force)
             if external_force is not None:
                 # We now compute an offset that corresponds to the bearing area solution using the deformed substrate,
                 # i.e. the current gap
-                if reduction.sum(hardness_c) < external_force:
+                if total_hardness() < external_force:
                     raise ValueError('The external force exceeds the load that the plastic substrate can carry.')
                 # At the upper end of the interval, all pixels must penetrate
                 offset = optim.bisect(
-                    lambda x: reduction.sum(hardness_c[(g_r - x) < 0.0]) - external_force,
-                    reduction.max(g_r) + length_scale, reduction.min(g_r), xtol=1e-12 * length_scale)
+                    lambda x: total_hardness(restrict((g_r - x) < 0.0)) - external_force,
+                    valid_max(g_r) + length_scale, valid_min(g_r), xtol=1e-12 * length_scale)
             g_r -= offset
 
             # Mix force
-            c_r[comp_mask] = g_r < 0.0
-            f_r = (1 - current_mixfac) * f_r - current_mixfac * np.where(c_r, hardness_r, 0.0)
+            c_r = restrict(g_r < 0.0)
+            f_r *= 1 - current_mixfac
+            f_r -= current_mixfac * np.where(c_r, hardness_r, 0.0)
 
             # Decrease mixfac
             current_mixfac *= mixdecfac
@@ -457,66 +537,72 @@ def constrained_conjugate_gradients(substrate, topography, hardness=None,
         # Find area with tensile stress and negative gap
         # (i.e. penetration of the two surfaces)
         mask_tensile = f_r >= 0.0
-        nc_r = np.logical_and(mask_tensile[comp_mask], g_r < 0.0)
+        nc_r = restrict(np.logical_and(mask_tensile, g_r < 0.0))
         # If hardness is specified, find area where force exceeds hardness
         # but gap is positive
         if hardness is not None:
             mask_flowing = f_r <= -hardness_r
-            nc_r = np.logical_or(nc_r, np.logical_and(mask_flowing[comp_mask], g_r > 0.0))
+            np.logical_or(nc_r, restrict(np.logical_and(mask_flowing, g_r > 0.0)), out=nc_r)
 
         # For nonperiodic calculations: Maximum force in pad region. This is
         # zero by construction and only reported to the callback.
         pad_pres = 0
-        if N_pad > 0:
-            pad_pres = reduction.max(abs(f_r[pad_mask]))
 
         # Find maximum force outside contacting region and the deviation
         # from hardness inside the flowing regions. This should go to zero.
         max_pres = 0
-        if reduction.sum(mask_tensile * 1) > 0:
-            max_pres = reduction.max(f_r[mask_tensile] * 1)
+        if count(mask_tensile) > 0:
+            max_pres = reduction.max(np.max(f_r, where=mask_tensile, initial=-np.inf))
         if hardness is not None:
-            A_fl = reduction.sum(mask_flowing)
+            A_fl = count(mask_flowing)
             if A_fl > 0:
                 max_pres = max(max_pres, -reduction.min(f_r[mask_flowing] + hardness_r[mask_flowing]))
 
         # Set all tensile stresses to zero
         f_r[mask_tensile] = 0.0
+        del mask_tensile
 
         # Adjust force
         if external_force is not None:
-            total_force = -reduction.sum(f_r[comp_mask])
+            total_force = -reduction.sum(f_r)
             if total_force != 0:
                 f_r *= external_force / total_force
+            elif valid is None:
+                f_r.fill(-external_force / nb_surface_pts)
             else:
-                f_r = np.where(comp_mask, -external_force / nb_surface_pts, 0.0)
+                f_r[...] = np.where(valid, -external_force / nb_surface_pts, 0.0)
 
         # If hardness is specified, set all stress larger than hardness to the
         # hardness value (i.e. truncate force)
         if hardness is not None:
             f_r[mask_flowing] = -hardness_r[mask_flowing]
 
+        nb_nc_pts = count(nc_r)
         if delta_str == 'mix':
             delta = 0
             G = 0
         else:
-            if reduction.sum(nc_r * 1) > 0:
+            if nb_nc_pts > 0:
                 # The contact area has changed! nc_r contains area that
                 # penetrate but have zero (or tensile) force. They hence
                 # violate the contact constraint. Update their forces and
                 # reset the CG iteration.
-                f_r[comp_mask] += tau * nc_r * g_r
+                np.multiply(nc_r, tau, out=s_r)
+                s_r *= g_r
+                f_r += s_r
                 delta = 0
                 delta_str = 'sd'
             else:
                 delta = 1
                 delta_str = 'cg'
+        del nc_r
 
         # Compute new displacements from updated forces
         # u_r = -np.fft.ifft2(gf_q*np.fft.fft2(f_r)).real
-        new_u_r = substrate.evaluate_disp(f_r)
-        maxdu = reduction.max(abs(new_u_r - u_r))
-        u_r = new_u_r
+        new_u_r = substrate.evaluate_disp(f_r, out=s_r)
+        u_r -= new_u_r
+        maxdu = reduction.max(np.abs(u_r, out=u_r))
+        u_r, s_r = new_u_r, u_r
         result.nfev += 1
 
         # Store G for next step
@@ -528,7 +614,10 @@ def constrained_conjugate_gradients(substrate, topography, hardness=None,
             rms_pen = sqrt(G / A_cg)
         else:
             rms_pen = sqrt(G)
-        max_pen = max(0.0, reduction.max(c_r[comp_mask] * (masked_surface + offset - u_r[comp_mask])))
+        np.add(surface_r, offset, out=s_r)
+        s_r -= u_r
+        s_r *= c_r
+        max_pen = max(0.0, reduction.max(s_r))
         result.maxcv = {"max_pen": max_pen,
                         "max_pres": max_pres}
 
@@ -538,7 +627,7 @@ def constrained_conjugate_gradients(substrate, topography, hardness=None,
         # Check for change in total force (only at constant offset) or
         # deviation from the external force (at constant force)
         converged = True
-        total_force = -reduction.sum(f_r[comp_mask])
+        total_force = -reduction.sum(f_r)
         if external_force is not None:
             converged = converged and abs(total_force - external_force) <= thermotol * abs(external_force)
         elif last_total_force is not None:
@@ -567,7 +656,7 @@ def constrained_conjugate_gradients(substrate, topography, hardness=None,
             log_headers += ['rms pen.', 'max. pen.', 'max. force', 'max. du', 'CG area',
                             'frac. CG area', 'sum(nc_r)']
             log_values += [rms_pen, max_pen, max_pres, maxdu, A_cg, A_cg / nb_surface_pts,
-                           reduction.sum(nc_r * 1)]
+                           nb_nc_pts]
             if delta_str == 'mix':
                 log_headers += ['mixfac']
                 log_values += [current_mixfac]
@@ -595,7 +684,8 @@ def constrained_conjugate_gradients(substrate, topography, hardness=None,
                      pad_pressure=np.float64(pad_pres).item(),
                      penetration_tol=np.float64(pentol).item(),
                      pressure_tol=np.float64(forcetol).item())
-            callback(it, f_r, d)
+            # The callback receives the forces on the grid of the substrate
+            callback(it, padded(f_r), d)
 
         if isnan(G) or isnan(rms_pen):
             raise RuntimeError('nan encountered.')
