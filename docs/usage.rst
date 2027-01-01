@@ -58,16 +58,19 @@ Displacements are positive into the half-space. A force that pushes the surface 
    * - `substrate.evaluate_force(disp)` (result) and `substrate.evaluate_disp(forces)` (argument)
      - substrate force
      - negative
-   * - `system.force` after `system.evaluate`
+   * - `system.force` after `system.evaluate(..., forces=True)`
      - substrate force
      - negative
 
-All of these are forces per grid point, *not* pressures. Divide by the area of a grid point to obtain the pressure:
+Without `forces=True`, `system.evaluate` computes only the energy and sets `system.force` to `None`.
+
+The force fields are forces per grid point, *not* pressures. Divide them by the area of a grid point to obtain the pressure. `external_force` and `system.compute_normal_force()` are total loads, summed over all grid points. Divide them by the nominal area of the topography to obtain the mean pressure:
 
 .. code-block:: python
 
     result = system.minimize_proxy(external_force=1.0)
     pressure = system.force / system.area_per_pt
+    mean_pressure = system.compute_normal_force() / np.prod(system.surface.physical_sizes)
 
 The solvers behind `primal_minimize_proxy` and `dual_minimize_proxy` optimize different variables (gaps and forces, respectively), and the attributes `x` and `jac` of their results have a different meaning. Use `system.force`, `system.disp` and `system.compute_gap(system.disp, system.offset)`, which do not depend on the solver.
 
