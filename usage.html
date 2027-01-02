@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Usage &mdash; ContactMechanics 1.9.0.dev3+gfc3cc528 documentation</title>
+  <title>Usage &mdash; ContactMechanics 1.9.1.dev3+g42538769 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
       <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
@@ -14,7 +14,7 @@
   
       <script src="_static/jquery.js?v=5d32c60e"></script>
       <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="_static/documentation_options.js?v=00fc971f"></script>
+      <script src="_static/documentation_options.js?v=7fc77eea"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
@@ -51,6 +51,7 @@
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Usage</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="#elastic-half-space-module">Elastic half-space module</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#coordinate-system">Coordinate system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#forces-and-pressures">Forces and pressures</a></li>
 </ul>
 </li>
 </ul>
@@ -96,11 +97,8 @@
              
   <section id="usage">
 <h1>Usage<a class="headerlink" href="#usage" title="Link to this heading"></a></h1>
-<p>The code is documented via Python’s documentation strings that can be accesses via the <cite>help</cite> command or by appending a questions mark <cite>?</cite> in ipython/jupyter. There are two command line tools available that may be a good starting point. They are in the <cite>commandline</cite> subdirectory:</p>
-<ul class="simple">
-<li><p><cite>hard_wall.py</cite>: Command line front end for calculations with hard, impenetrable walls between rigid and elastic flat. This front end exclusively uses Polonsky &amp; Keer’s constrained conjugate gradient solver to find the deformation of the substrate under the additional contact constraints. Run <cite>hard_wall.py –help</cite> to get a list of command line options.</p></li>
-<li><p><cite>soft_wall.py</cite>: Command line front end for calculations with soft (possibly adhesive) interactions between rigid and elastic flat. This is a stub rather than a fully featured command line tool that can be used as a starting point for modified script. The present implementation is set up for a solution of Martin Müser’s contact mechanics challenge.</p></li>
-</ul>
+<p>The code is documented via Python’s documentation strings that can be accessed via the <cite>help</cite> command or by appending a question mark <cite>?</cite> in ipython/jupyter.</p>
+<p>The command line tool <cite>ce_hard_wall</cite> is installed with the package and may be a good starting point. It carries out calculations with hard, impenetrable walls between a rigid surface and an elastic flat, using Polonsky &amp; Keer’s constrained conjugate gradient solver. Run <code class="docutils literal notranslate"><span class="pre">ce_hard_wall</span> <span class="pre">--help</span></code> to get a list of command line options. Soft (possibly adhesive) interactions are implemented in the <a class="reference external" href="https://github.com/ContactEngineering/Adhesion">Adhesion</a> package.</p>
 <section id="elastic-half-space-module">
 <h2>Elastic half-space module<a class="headerlink" href="#elastic-half-space-module" title="Link to this heading"></a></h2>
 <section id="coordinate-system">
@@ -113,6 +111,57 @@
 <p><span class="math notranslate nohighlight">\(g(x)  = u(x) - (b + h(x))\)</span>: gap</p>
 <p>The simulation models the indentation of an elastic halfspace (flat) with a rigid indenter whose geometry is given by the topography.</p>
 <p>If <span class="math notranslate nohighlight">\(h(x)\)</span> contains positive values the first contact will occur at <span class="math notranslate nohighlight">\(b &lt; 0\)</span></p>
+</section>
+<section id="forces-and-pressures">
+<h3>Forces and pressures<a class="headerlink" href="#forces-and-pressures" title="Link to this heading"></a></h3>
+<p>Displacements are positive into the half-space. A force that pushes the surface of the half-space down is therefore positive if it acts <em>on</em> the half-space. The force that the half-space exerts in return has the opposite sign. Both appear in the code:</p>
+<ul class="simple">
+<li><p>The <strong>contact force</strong> acts <em>on</em> the half-space. It is positive in the contact area and zero outside.</p></li>
+<li><p>The <strong>substrate force</strong> is exerted <em>by</em> the half-space, <span class="math notranslate nohighlight">\(f = -\partial E_\text{el} / \partial u\)</span> with the elastic energy <span class="math notranslate nohighlight">\(E_\text{el}\)</span>. It is negative where the half-space is compressed.</p></li>
+</ul>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Quantity</p></th>
+<th class="head"><p>Force</p></th>
+<th class="head"><p>Sign in contact</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><cite>system.force</cite> after a minimization</p></td>
+<td><p>contact force</p></td>
+<td><p>positive</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>result.jac</cite> of <cite>system.minimize_proxy</cite></p></td>
+<td><p>contact force</p></td>
+<td><p>positive</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>external_force</cite> and <cite>system.compute_normal_force()</cite></p></td>
+<td><p>total contact force</p></td>
+<td><p>positive</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>system.substrate.force</cite></p></td>
+<td><p>substrate force</p></td>
+<td><p>negative</p></td>
+</tr>
+<tr class="row-even"><td><p><cite>substrate.evaluate_force(disp)</cite> (result) and <cite>substrate.evaluate_disp(forces)</cite> (argument)</p></td>
+<td><p>substrate force</p></td>
+<td><p>negative</p></td>
+</tr>
+<tr class="row-odd"><td><p><cite>system.force</cite> after <cite>system.evaluate(…, forces=True)</cite></p></td>
+<td><p>substrate force</p></td>
+<td><p>negative</p></td>
+</tr>
+</tbody>
+</table>
+<p>Without <cite>forces=True</cite>, <cite>system.evaluate</cite> computes only the energy and sets <cite>system.force</cite> to <cite>None</cite>.</p>
+<p>The force fields are forces per grid point, <em>not</em> pressures. Divide them by the area of a grid point to obtain the pressure. <cite>external_force</cite> and <cite>system.compute_normal_force()</cite> are total loads, summed over all grid points. Divide them by the nominal area of the topography to obtain the mean pressure:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">minimize_proxy</span><span class="p">(</span><span class="n">external_force</span><span class="o">=</span><span class="mf">1.0</span><span class="p">)</span>
+<span class="n">pressure</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">force</span> <span class="o">/</span> <span class="n">system</span><span class="o">.</span><span class="n">area_per_pt</span>
+<span class="n">mean_pressure</span> <span class="o">=</span> <span class="n">system</span><span class="o">.</span><span class="n">compute_normal_force</span><span class="p">()</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">prod</span><span class="p">(</span><span class="n">system</span><span class="o">.</span><span class="n">surface</span><span class="o">.</span><span class="n">physical_sizes</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The solvers behind <cite>primal_minimize_proxy</cite> and <cite>dual_minimize_proxy</cite> optimize different variables (gaps and forces, respectively), and the attributes <cite>x</cite> and <cite>jac</cite> of their results have a different meaning. Use <cite>system.force</cite>, <cite>system.disp</cite> and <cite>system.compute_gap(system.disp, system.offset)</cite>, which do not depend on the solver.</p>
+<p>For nonperiodic half-spaces, the substrate force and <cite>system.disp</cite> include the padding region, while the contact force is only defined on the grid of the topography.</p>
 </section>
 </section>
 </section>
