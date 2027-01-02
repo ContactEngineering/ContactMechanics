@@ -18,6 +18,13 @@ Change log for ContactMechanics
 
 <!-- towncrier release notes start -->
 
+v1.10.0 (02Jan27)
+-----------------
+
+- API: Removed the unused function `compute_wavevectors`
+- DOC: Usage guide explains the signs of forces and describes the installed command line
+  tool
+
 v1.9.1 (30Dec26)
 ----------------
 
